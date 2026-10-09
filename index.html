@@ -1,0 +1,2750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuaderno del Profesor</title>
+<style>
+:root {
+  --azul:#1a3a5c; --azul-m:#2d6a9f; --azul-c:#e8f2fb;
+  --verde:#2e7d32; --verde-c:#e8f5e9;
+  --rojo:#c62828; --rojo-c:#ffebee;
+  --naranja:#e65100; --amarillo-c:#fff8e1; --amarillo:#f9a825;
+  --gris-o:#263238; --gris:#546e7a; --gris-m:#b0bec5; --gris-c:#eceff1;
+  --fondo:#f4f7fa; --borde:#cfd8dc;
+  --sombra:0 2px 8px rgba(0,0,0,.10); --r:8px;
+  --f:'Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);background:var(--fondo);color:var(--gris-o);min-height:100vh}
+header{background:var(--azul);color:#fff;padding:0 16px;height:56px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+header h1{font-size:1.1rem;font-weight:600;flex:1}
+.g-sel{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:6px 10px;border-radius:var(--r);font-size:.9rem;cursor:pointer;max-width:200px}
+.g-sel option{color:var(--gris-o);background:#fff}
+nav.tabs{background:var(--azul);display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:3px solid var(--azul-m)}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{background:none;border:none;color:rgba(255,255,255,.65);padding:10px 16px;font-size:.82rem;font-weight:500;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-3px;transition:all .15s}
+nav.tabs button.activo{color:#fff;border-bottom-color:#64b5f6}
+nav.tabs button:hover:not(.activo){color:rgba(255,255,255,.9)}
+main{padding:16px;max-width:1300px;margin:0 auto}
+.sec{display:none}.sec.activa{display:block}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--sombra);padding:16px;margin-bottom:16px}
+.card h2{font-size:1rem;font-weight:600;color:var(--azul);margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--azul-c)}
+.card h3{font-size:.88rem;font-weight:600;color:var(--gris);margin:10px 0 6px}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:var(--r);border:none;font-size:.85rem;font-weight:500;cursor:pointer;transition:opacity .15s,transform .1s}
+.btn:active{transform:scale(.97)}
+.bp{background:var(--azul-m);color:#fff}.bp:hover{opacity:.9}
+.bs{background:var(--gris-c);color:var(--gris-o)}.bs:hover{background:var(--borde)}
+.bd{background:var(--rojo-c);color:var(--rojo)}
+.bv{background:var(--verde-c);color:var(--verde)}
+.sm{padding:5px 10px;font-size:.78rem}
+.xs{padding:3px 7px;font-size:.72rem}
+.campo{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.campo label{font-size:.82rem;color:var(--gris);font-weight:500}
+.campo input,.campo select,.campo textarea{border:1px solid var(--borde);border-radius:6px;padding:8px 10px;font-size:.9rem;font-family:var(--f);color:var(--gris-o);transition:border-color .15s}
+.campo input:focus,.campo select:focus,.campo textarea:focus{outline:none;border-color:var(--azul-m)}
+.campo textarea{resize:vertical;min-height:70px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row .campo{flex:1;min-width:130px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{background:var(--azul-c);color:var(--azul);font-weight:600;padding:7px 5px;text-align:center;border:1px solid var(--borde);white-space:nowrap}
+th.tl{text-align:left;min-width:160px}
+td{padding:4px 3px;border:1px solid var(--borde);text-align:center;vertical-align:middle}
+td.tl{text-align:left;padding-left:8px;font-weight:500;white-space:nowrap}
+tr:nth-child(even){background:#fafcfe}
+tr:hover{background:var(--azul-c)}
+td input[type=number],td input[type=text]{width:50px;padding:4px;border:1px solid var(--borde);border-radius:4px;text-align:center;font-size:.82rem;background:#fff}
+td input:focus{outline:none;border-color:var(--azul-m);background:var(--azul-c)}
+.nb{display:inline-block;padding:2px 8px;border-radius:12px;font-weight:700;font-size:.8rem}
+.nIN{background:#ffcdd2;color:#b71c1c}.nSF{background:#ffe0b2;color:#bf360c}
+.nBI{background:#fff9c4;color:#f57f17}.nNT{background:#c8e6c9;color:#1b5e20}
+.nSB{background:#bbdefb;color:#0d47a1}
+.chip{display:inline-block;padding:1px 6px;border-radius:10px;font-size:.7rem;font-weight:600;background:var(--gris-c);color:var(--gris);margin-left:3px}
+.ct{background:#e3f2fd;color:#1565c0}.cd{background:#f3e5f5;color:#6a1b9a}
+.ca{background:#fff8e1;color:#e65100}.cr{background:#fce4ec;color:#880e4f}
+.vacio{text-align:center;padding:36px 20px;color:var(--gris-m)}
+.vacio .ic{font-size:2.2rem;margin-bottom:8px}
+.cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:620px){.cfg-grid{grid-template-columns:1fr}}
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gris-c)}
+.tog-row:last-child{border-bottom:none}
+.tog-row label{font-size:.88rem}
+input[type=checkbox].tog{width:36px;height:20px;appearance:none;background:var(--gris-m);border-radius:10px;cursor:pointer;position:relative;transition:background .2s}
+input[type=checkbox].tog:checked{background:var(--azul-m)}
+input[type=checkbox].tog::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .2s}
+input[type=checkbox].tog:checked::after{left:18px}
+.af{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--gris-c)}
+.af:last-child{border-bottom:none}
+.anum{width:24px;text-align:right;font-size:.75rem;color:var(--gris-m)}
+.anombre{flex:1;font-size:.88rem}
+/* registro rápido tablet */
+.rr{display:grid;gap:4px}
+.rrf{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#fff;border-radius:6px;border:1px solid var(--borde)}
+.rrn{flex:1;font-size:.86rem;font-weight:500}
+.rrb-wrap{display:flex;gap:3px}
+.rrb{width:34px;height:34px;border-radius:6px;border:2px solid var(--borde);background:#fff;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .1s}
+.rrb:active{transform:scale(.9)}
+.s0{background:#ffcdd2;border-color:var(--rojo);color:var(--rojo)}
+.s1{background:#fff9c4;border-color:var(--amarillo);color:var(--naranja)}
+.s2{background:var(--verde-c);border-color:var(--verde);color:var(--verde)}
+.s3{background:#e8eaf6;border-color:#3949ab;color:#3949ab}
+.sF{background:#f3e5f5;border-color:#7b1fa2;color:#7b1fa2}
+.sM{background:#fbe9e7;border-color:#bf360c;color:#bf360c}
+.qin-t{width:58px;height:34px;padding:4px;border:2px solid var(--borde);border-radius:6px;text-align:center;font-size:.9rem;font-weight:700;background:#fff}
+.qin-t:focus{outline:none;border-color:var(--azul-m);background:var(--azul-c)}
+/* actitud */
+.actf{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--gris-c)}
+.actn{flex:1;font-size:.86rem}
+.actt{font-weight:700;min-width:32px;text-align:center;font-size:.9rem}
+.actt.pos{color:var(--verde)}.actt.neg{color:var(--rojo)}
+.actb{width:30px;height:30px;border-radius:50%;border:none;font-size:1rem;cursor:pointer;font-weight:700;transition:transform .1s}
+.actb:active{transform:scale(.88)}
+.actmas{background:var(--verde-c);color:var(--verde)}
+.actmen{background:var(--rojo-c);color:var(--rojo)}
+/* modal */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;padding:16px}
+.mo.open{display:flex}
+.md{background:#fff;border-radius:var(--r);padding:20px;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.25)}
+.md h3{font-size:1rem;color:var(--azul);margin-bottom:14px}
+.mdb{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+/* unidad tabs */
+.utabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.utab{padding:5px 12px;border-radius:20px;border:1px solid var(--borde);background:#fff;font-size:.82rem;cursor:pointer;transition:all .15s}
+.utab.activo{background:var(--azul-m);color:#fff;border-color:var(--azul-m)}
+/* fecha nav */
+.fnav{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.fnav input[type=date]{border:1px solid var(--borde);border-radius:6px;padding:6px 10px;font-size:.88rem}
+/* resumen grid */
+.rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.rc{background:var(--fondo);border-radius:6px;padding:10px;text-align:center}
+.rc .et{font-size:.7rem;color:var(--gris);margin-bottom:3px}
+.rc .vl{font-size:1.1rem;font-weight:700;color:var(--azul)}
+/* aviso ponderacion */
+.aviso-pct{display:inline-block;padding:3px 10px;border-radius:6px;font-size:.78rem;font-weight:600;margin-top:6px}
+.aviso-ok{background:var(--verde-c);color:var(--verde)}
+.aviso-warn{background:var(--amarillo-c);color:#e65100}
+.aviso-err{background:var(--rojo-c);color:var(--rojo)}
+/* col separadora */
+.col-sep{border-left:2px solid var(--azul-c) !important}
+/* calendario */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-dh{text-align:center;font-size:.72rem;font-weight:600;color:var(--gris);padding:4px 0}
+.cal-d{min-height:54px;border-radius:6px;border:1px solid var(--borde);background:#fff;padding:3px;cursor:pointer;transition:background .15s;position:relative}
+.cal-d:hover{background:var(--azul-c)}
+.cal-d.hoy{border:2px solid var(--azul-m)}
+.cal-d.otro-mes{background:var(--fondo);opacity:.5;cursor:default}
+.cal-d.otro-mes:hover{background:var(--fondo)}
+.cal-dn{font-size:.78rem;font-weight:600;color:var(--gris-o);margin-bottom:3px}
+.cal-dots{display:flex;flex-wrap:wrap;gap:2px}
+.cal-dot{width:8px;height:8px;border-radius:2px}
+.cal-dot-t{background:#90caf9}
+.cal-dot-c{background:#a5d6a7}
+.cal-dot-e{background:#ffcc80}
+/* nota override */
+.nota-override{background:var(--amarillo-c);border:1px solid var(--amarillo);border-radius:4px;padding:2px 4px;font-size:.78rem;font-weight:700;color:var(--naranja);min-width:46px;text-align:center}
+.sin-datos{background:#fff9c4 !important}
+.th-small{font-size:.7rem;white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <h1>📓 Cuaderno del Profesor</h1>
+  <span id="drive-estado" onclick="sincronizar('manual')" title="Pulsa para sincronizar ahora" style="cursor:pointer;font-size:.75rem;color:rgba(255,255,255,.8);white-space:nowrap;padding:3px 8px;background:rgba(0,0,0,.2);border-radius:10px;max-width:46vw;overflow:hidden;text-overflow:ellipsis">☁️ Iniciando…</span>
+  <select class="g-sel" id="selGrupo" onchange="cambiarGrupo(this.value)">
+    <option value="">— Selecciona grupo —</option>
+  </select>
+  <button class="btn sm" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4)" onclick="abrirMGrupo()">+ Grupo</button>
+</header>
+<nav class="tabs">
+  <button onclick="irSec('inicio')" class="activo" data-s="inicio">🏠 Inicio</button>
+  <button onclick="irSec('tareas')" data-s="tareas">✏️ Tareas</button>
+  <button onclick="irSec('clase')" data-s="clase">🎯 Clase</button>
+  <button onclick="irSec('examenes')" data-s="examenes">📝 Exámenes</button>
+  <button onclick="irSec('actitud')" data-s="actitud">⭐ Actitud</button>
+  <button onclick="irSec('notas')" data-s="notas">📊 Notas</button>
+  <button onclick="irSec('calendario')" data-s="calendario">📅 Calendario</button>
+  <button onclick="irSec('ce')" data-s="ce">📋 Cobertura CE</button>
+  <button onclick="irSec('config')" data-s="config">⚙️ Config</button>
+</nav>
+<main>
+
+<!-- INICIO -->
+<section class="sec activa" id="sec-inicio">
+  <div id="ini-vacio" class="card">
+    <div class="vacio"><div class="ic">📚</div>
+      <p style="font-size:1rem;font-weight:600;color:var(--azul);margin-bottom:8px">Bienvenido al Cuaderno del Profesor</p>
+      <p style="color:var(--gris);font-size:.85rem;margin-bottom:14px">Crea tu primer grupo para empezar.</p>
+      <button class="btn bp" onclick="abrirMGrupo()">+ Crear primer grupo</button>
+    </div>
+  </div>
+  <div id="ini-grupo" style="display:none">
+    <div class="card"><h2 id="ini-titulo"></h2><div class="rg" id="ini-resumen"></div></div>
+    <div class="card"><h2>Alumnos <span id="ini-n" style="color:var(--gris);font-size:.82rem"></span></h2><div id="ini-lista"></div></div>
+  </div>
+</section>
+
+<!-- TAREAS DIARIAS -->
+<section class="sec" id="sec-tareas">
+  <div class="card">
+    <h2>✏️ Tareas diarias</h2>
+    <div class="fnav">
+      <button class="btn bs sm" onclick="chgFecha('t',-1)">◀</button>
+      <input type="date" id="fTarea" onchange="renderTareas()">
+      <button class="btn bs sm" onclick="chgFecha('t',1)">▶</button>
+      <button class="btn bp sm" onclick="hoyFecha('t')">Hoy</button>
+      <span id="fTareaLbl" style="color:var(--gris);font-size:.82rem"></span>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+      <div class="campo" style="flex:1;min-width:220px;max-width:340px">
+        <label>Descripción de la tarea (opcional)</label>
+        <input type="text" id="descTarea" placeholder="Ej: Ejercicios pág. 45-47" oninput="guardarDescTarea()">
+      </div>
+      <div class="campo" style="width:230px">
+        <label>Calidad · nº total de ejercicios evaluados</label>
+        <input type="number" id="tqTarea" min="0" step="1" placeholder="nº" oninput="setTotalQTarea(this.value)" style="font-weight:700;text-align:center">
+      </div>
+    </div>
+    <div id="lista-tareas" class="rr"></div>
+  </div>
+  <div class="card">
+    <h2>📅 Historial de tareas</h2>
+    <div id="hist-tareas"></div>
+  </div>
+</section>
+
+<!-- TAREAS DE CLASE -->
+<section class="sec" id="sec-clase">
+  <div class="card">
+    <h2>🎯 Registro de clase</h2>
+    <div class="fnav">
+      <button class="btn bs sm" onclick="chgFecha('c',-1)">◀</button>
+      <input type="date" id="fClase" onchange="renderClase()">
+      <button class="btn bs sm" onclick="chgFecha('c',1)">▶</button>
+      <button class="btn bp sm" onclick="hoyFecha('c')">Hoy</button>
+      <span id="fClaseLbl" style="color:var(--gris);font-size:.82rem"></span>
+      <button class="btn bp sm" onclick="abrirMActividad()">+ Añadir actividad</button>
+    </div>
+    <div id="lista-clase"></div>
+  </div>
+  <div class="card">
+    <h2>📅 Historial de clase</h2>
+    <div id="hist-clase"></div>
+  </div>
+</section>
+
+<!-- EXÁMENES -->
+<section class="sec" id="sec-examenes">
+  <div class="card">
+    <h2>📝 Unidades y pruebas</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px">
+      <div class="campo" style="margin:0">
+        <label>Evaluación</label>
+        <select id="evalSel" onchange="renderExamenes()">
+          <option value="1">1ª Evaluación</option>
+          <option value="2">2ª Evaluación</option>
+          <option value="3">3ª Evaluación</option>
+        </select>
+      </div>
+      <button class="btn bp sm" onclick="abrirMUnidad()">+ Nueva unidad</button>
+    </div>
+    <div class="utabs" id="utabs"></div>
+    <div id="panel-unidad"></div>
+  </div>
+</section>
+
+<!-- ACTITUD -->
+<section class="sec" id="sec-actitud">
+  <div class="card">
+    <h2>⭐ Actitud e intervenciones</h2>
+    <div class="fnav">
+      <button class="btn bs sm" onclick="chgFecha('a',-1)">◀</button>
+      <input type="date" id="fActitud" onchange="renderActitud()">
+      <button class="btn bs sm" onclick="chgFecha('a',1)">▶</button>
+      <button class="btn bp sm" onclick="hoyFecha('a')">Hoy</button>
+    </div>
+    <div id="lista-actitud"></div>
+  </div>
+  <div class="card"><h2>📈 Resumen actitud</h2><div id="res-actitud"></div></div>
+</section>
+
+<!-- NOTAS -->
+<section class="sec" id="sec-notas">
+  <div class="card">
+    <h2>📊 Notas</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px">
+      <div class="campo" style="margin:0"><label>Ver</label>
+        <select id="evalNotasSel" onchange="renderNotas()">
+          <option value="0">Nota final de curso</option>
+          <option value="1">1ª Evaluación</option>
+          <option value="2">2ª Evaluación</option>
+          <option value="3">3ª Evaluación</option>
+        </select>
+      </div>
+      <button class="btn bs sm" onclick="exportarNotas()">⬇ Exportar CSV</button>
+    </div>
+    <div id="tabla-notas" class="tw"></div>
+  </div>
+</section>
+
+<!-- COBERTURA CE -->
+<section class="sec" id="sec-ce">
+  <div class="card">
+    <h2>📋 Cobertura de Criterios de Evaluación</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+      <div class="campo" style="margin:0">
+        <label>Evaluación</label>
+        <select id="ce-eval-sel" onchange="renderCoberturaCE()">
+          <option value="0">Todo el curso</option>
+          <option value="1">1ª Evaluación</option>
+          <option value="2">2ª Evaluación</option>
+          <option value="3">3ª Evaluación</option>
+        </select>
+      </div>
+      <button class="btn bs sm" onclick="exportarCoberturaCE()">⬇ Exportar informe</button>
+    </div>
+    <div id="tabla-ce"></div>
+  </div>
+</section>
+
+<!-- CALENDARIO -->
+<section class="sec" id="sec-calendario">
+  <div class="card">
+    <h2>📅 Calendario</h2>
+    <div class="fnav" style="align-items:center">
+      <button class="btn bs sm" onclick="chgMes(-1)">◀</button>
+      <span id="cal-titulo" style="font-size:.95rem;font-weight:600;color:var(--azul);min-width:140px;text-align:center"></span>
+      <button class="btn bs sm" onclick="chgMes(1)">▶</button>
+      <button class="btn bp sm" onclick="irMesActual()">Este mes</button>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:.78rem">
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:3px;background:#bbdefb;display:inline-block"></span>Tareas</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:3px;background:#c8e6c9;display:inline-block"></span>Clase</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:3px;background:#ffe0b2;display:inline-block"></span>Examen/Prueba</span>
+    </div>
+    <div id="cal-grid"></div>
+  </div>
+</section>
+
+<!-- CONFIG -->
+<section class="sec" id="sec-config">
+  <div class="cfg-grid">
+    <div>
+      <div class="card">
+        <h2>📚 Grupos / Materias</h2>
+        <div id="cfg-grupos"></div>
+        <button class="btn bp sm" style="margin-top:8px" onclick="abrirMGrupo()">+ Nuevo grupo</button>
+      </div>
+      <div class="card">
+        <h2>👥 Alumnos del grupo</h2>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <button class="btn bp sm" onclick="abrirMAlumno()">+ Añadir</button>
+          <button class="btn bs sm" onclick="abrirModal('m-importar')">📋 Importar lista</button>
+          <button class="btn bs sm" onclick="exportarListaAlumnos()" title="Descarga la lista ordenada alfabéticamente, sin números">⬇ Exportar lista A-Z</button>
+          <button class="btn bs sm" onclick="copiarListaAlumnos()" title="Copia la lista ordenada para pegarla en Excel, Word, Classroom…">📄 Copiar lista A-Z</button>
+        </div>
+        <div id="cfg-alumnos"></div>
+      </div>
+      <div class="card">
+        <h2>🎯 Criterios de Evaluación</h2>
+        <p style="color:var(--gris);font-size:.82rem;margin-bottom:8px">Banco de CE de este grupo. Se usarán al crear pruebas y actividades.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <button class="btn bp sm" onclick="abrirMCE()">+ Importar / Editar CE</button>
+          <button class="btn bs sm" onclick="exportarCE()">⬇ Exportar</button>
+        </div>
+        <div id="cfg-ce"></div>
+      </div>
+    </div>
+      <div class="card">
+        <h2>⚖️ Ponderación de componentes</h2>
+        <p style="color:var(--gris);font-size:.82rem;margin-bottom:8px">Activa los que uses y asigna su peso. Suma = 100%.</p>
+        <div id="cfg-pond"></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
+          <span id="suma-pct-lbl" class="aviso-pct aviso-ok">Suma: 100%</span>
+          <button class="btn bp sm" onclick="guardarPond()">Guardar ponderaciones</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>📝 Estructura de exámenes</h2>
+        <p style="color:var(--gris);font-size:.82rem">Cada <strong>unidad</strong> contiene <strong>pruebas</strong> (examen, ejercicios, trabajo...). El peso de cada prueba dentro de la unidad se configura al crearla. Si los pesos no suman 100% verás un aviso en la vista de notas.</p>
+      </div>
+      <div class="card">
+        <h2>📅 Fechas de evaluación</h2>
+        <p style="color:var(--gris);font-size:.82rem;margin-bottom:10px">
+          Fechas globales (por defecto para todos los grupos). Cada grupo puede tener las suyas propias en su configuración.
+        </p>
+        <div id="cfg-fechas-eval"></div>
+        <button class="btn bp sm" style="margin-top:8px" onclick="guardarFechasEval()">Guardar fechas</button>
+        <hr style="margin:12px 0;border:none;border-top:1px solid var(--gris-c)">
+        <p style="font-size:.82rem;font-weight:600;color:var(--azul);margin-bottom:6px">Fechas propias del grupo actual <span id="cfg-fechas-grupo-lbl" style="font-weight:400;color:var(--gris)"></span></p>
+        <p style="color:var(--gris);font-size:.78rem;margin-bottom:8px">Si las dejas vacías se usarán las fechas globales.</p>
+        <div id="cfg-fechas-grupo"></div>
+        <button class="btn bs sm" style="margin-top:8px" onclick="guardarFechasGrupo()">Guardar fechas del grupo</button>
+      </div>
+      <div class="card">
+        <h2>🎓 Escala de calificaciones</h2>
+        <div style="display:flex;gap:8px;flex-wrap:nowrap;align-items:flex-end">
+          <div class="campo" style="flex:1;margin-bottom:0"><label style="white-space:nowrap">SF desde</label><input type="number" id="esc-SF" value="5" step=".1" oninput="guardarEscala()" style="width:100%"></div>
+          <div class="campo" style="flex:1;margin-bottom:0"><label style="white-space:nowrap">BI desde</label><input type="number" id="esc-BI" value="6" step=".1" oninput="guardarEscala()" style="width:100%"></div>
+          <div class="campo" style="flex:1;margin-bottom:0"><label style="white-space:nowrap">NT desde</label><input type="number" id="esc-NT" value="7" step=".1" oninput="guardarEscala()" style="width:100%"></div>
+          <div class="campo" style="flex:1;margin-bottom:0"><label style="white-space:nowrap">SB desde</label><input type="number" id="esc-SB" value="9" step=".1" oninput="guardarEscala()" style="width:100%"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>💾 Copia de seguridad</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn bs sm" onclick="exportarDatos()">⬇ Exportar JSON</button>
+          <button class="btn bs sm" onclick="document.getElementById('impFile').click()">⬆ Importar JSON</button>
+          <input type="file" id="impFile" style="display:none" accept=".json" onchange="importarDatos(event)">
+          <button class="btn bs sm" id="btn-prev-local" style="display:none" onclick="descargarLocalAnterior()">⬇ Copia local anterior</button>
+          <button class="btn bd sm" onclick="borrarTodo()">🗑 Borrar todo</button>
+        </div>
+        <div style="background:var(--azul-c);border-radius:6px;padding:12px;font-size:.82rem">
+          <strong style="color:var(--azul)">☁️ Sincronización con Google Drive <span style="font-weight:400;color:var(--gris);font-size:.72rem">(app v16)</span></strong>
+          <div id="drive-estado-cfg" style="margin:6px 0;font-size:.78rem;color:var(--gris)">Comprobando…</div>
+          <div class="campo" style="margin:8px 0 6px">
+            <label>URL del Apps Script</label>
+            <div style="display:flex;gap:6px;align-items:center">
+              <input type="url" id="cfg-drive-url" placeholder="https://script.google.com/macros/s/.../exec"
+                style="flex:1;font-size:.78rem;padding:6px 8px;border:1px solid var(--borde);border-radius:6px">
+              <button class="btn bp sm" onclick="guardarDriveUrl()">Guardar URL</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+            <button class="btn bp sm" onclick="probarDrive()">🔌 Probar conexión</button>
+            <button class="btn bp sm" onclick="sincronizar('manual')">🔄 Sincronizar ahora</button>
+          </div>
+          <p style="color:var(--gris);font-size:.75rem;margin-top:8px">
+            La URL se guarda en este navegador. Tendrás que pegarla también en otros dispositivos.<br>
+            Puedes usar varios dispositivos a la vez: cada uno sube <strong>solo sus cambios</strong> y recoge los de los demás
+            (al guardar, al volver a la pestaña y cada minuto). Si no hay conexión, los cambios quedan en este dispositivo y se suben después.<br>
+            El Apps Script guarda copias automáticas en la carpeta <em>copias_seguridad</em> de Drive (se pueden importar con «Importar JSON»).
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ══ MODALES ══ -->
+<!-- Grupo -->
+<div class="mo" id="m-grupo">
+  <div class="md">
+    <h3 id="m-grupo-titulo">📚 Nuevo grupo</h3>
+    <input type="hidden" id="mg-id">
+    <div class="campo"><label>Nombre del grupo</label><input type="text" id="mg-nombre" placeholder="Ej: 1º ESO A — Matemáticas"></div>
+    <div class="campo"><label>Materia</label><input type="text" id="mg-materia" placeholder="Ej: Matemáticas"></div>
+    <div class="campo"><label>Curso académico</label><input type="text" id="mg-curso" placeholder="Ej: 2025-26"></div>
+    <div class="mdb">
+      <button class="btn bs" onclick="cerrarModal('m-grupo')">Cancelar</button>
+      <button class="btn bp" onclick="guardarGrupo()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Alumno -->
+<div class="mo" id="m-alumno">
+  <div class="md">
+    <h3 id="m-alumno-t">👤 Añadir alumno</h3>
+    <input type="hidden" id="ma-idx">
+    <div class="campo"><label>Apellidos, Nombre</label><input type="text" id="ma-nombre" placeholder="Ej: García López, Ana"></div>
+    <div class="campo"><label>Anotaciones (separadas por coma)</label><input type="text" id="ma-anot" placeholder="Ej: TDAH, Repetidor, Dislexia, Adaptación"></div>
+    <div class="campo"><label>Observaciones</label><textarea id="ma-obs" placeholder="Notas sobre el alumno..."></textarea></div>
+    <div class="mdb">
+      <button class="btn bs" onclick="cerrarModal('m-alumno')">Cancelar</button>
+      <button class="btn bp" onclick="guardarAlumno()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Importar alumnos -->
+<div class="mo" id="m-importar">
+  <div class="md">
+    <h3>📋 Importar lista de alumnos</h3>
+    <p style="color:var(--gris);font-size:.82rem;margin-bottom:8px">Un alumno por línea: <em>Apellidos, Nombre</em>. Anotaciones opcionales separadas por tabulador.</p>
+    <div class="campo"><textarea id="imp-txt" rows="10" placeholder="García López, Ana&#10;Martínez Ruiz, Pedro	TDAH&#10;Sánchez, Laura	Repetidor, Dislexia"></textarea></div>
+    <div class="campo"><label><input type="checkbox" id="imp-repl"> Reemplazar lista existente</label></div>
+    <div class="mdb">
+      <button class="btn bs" onclick="cerrarModal('m-importar')">Cancelar</button>
+      <button class="btn bp" onclick="importarAlumnos()">Importar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Unidad -->
+<div class="mo" id="m-unidad">
+  <div class="md">
+    <h3 id="m-unidad-t">📖 Nueva unidad</h3>
+    <input type="hidden" id="mu-id">
+    <div class="campo"><label>Nombre completo</label><input type="text" id="mu-nombre" placeholder="Ej: Tema 6. Álgebra"></div>
+    <div class="campo"><label>Nombre corto <span style="color:var(--gris);font-weight:400">(para tablas)</span></label><input type="text" id="mu-corto" placeholder="Ej: T6" maxlength="12"></div>
+    <div class="campo"><label>Evaluación</label>
+      <select id="mu-eval">
+        <option value="1">1ª Evaluación</option>
+        <option value="2">2ª Evaluación</option>
+        <option value="3">3ª Evaluación</option>
+      </select>
+    </div>
+    <div class="mdb">
+      <button class="btn bs" onclick="cerrarModal('m-unidad')">Cancelar</button>
+      <button class="btn bp" onclick="guardarUnidad()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Prueba -->
+<div class="mo" id="m-prueba">
+  <div class="md">
+    <h3 id="m-prueba-t">📋 Nueva prueba</h3>
+    <input type="hidden" id="mp-uid">
+    <input type="hidden" id="mp-pid">
+    <div class="campo"><label>Nombre</label><input type="text" id="mp-nombre" placeholder="Ej: Examen T1, Control, Trabajo..."></div>
+    <div class="row">
+      <div class="campo"><label>Fecha</label><input type="date" id="mp-fecha"></div>
+      <div class="campo"><label>Peso en la unidad (%)</label><input type="number" id="mp-peso" min="0" max="200" value="80"></div>
+      <div class="campo"><label>Tipo</label>
+        <select id="mp-tipo" onchange="mpSetPesoPorTipo()">
+          <option value="examen">Examen</option>
+          <option value="ejercicios">Ejercicios</option>
+          <option value="trabajo">Trabajo / Proyecto</option>
+          <option value="otro">Otro</option>
+        </select>
+      </div>
+    </div>
+    <p style="font-size:.85rem;font-weight:600;color:var(--azul);margin:10px 0 5px">Criterios de Evaluación de esta prueba</p>
+    <div id="mp-ce-sel" style="margin-bottom:8px;max-height:120px;overflow-y:auto;border:1px solid var(--borde);border-radius:6px;padding:6px;font-size:.8rem;background:#fafcfe">
+      <span style="color:var(--gris-m);font-style:italic">Sin CE configurados en este grupo.</span>
+    </div>
+    <p style="font-size:.85rem;font-weight:600;color:var(--azul);margin:10px 0 5px">Apartados / Preguntas</p>
+    <p style="color:var(--gris);font-size:.78rem;margin-bottom:8px">Asigna CE individuales por apartado (opcional).</p>
+    <div id="mp-lista"></div>
+    <button class="btn bs sm" style="margin-top:8px" onclick="mpAddQ()">+ Añadir apartado</button>
+    <div class="mdb">
+      <button class="btn bs" onclick="cerrarModal('m-prueba')">Cancelar</button>
+      <button class="btn bp" onclick="guardarPrueba()">Guardar prueba</button>
+    </div>
+  </div>
+</div>
+
+<!-- Actividad de clase -->
+<div class="mo" id="m-actividad">
+  <div class="md">
+    <h3 id="m-act-t">🎯 Nueva actividad de clase</h3>
+    <input type="hidden" id="mac-fecha">
+    <input type="hidden" id="mac-idx">
+    <div class="campo"><label>Descripción</label><input type="text" id="mac-desc" placeholder="Ej: Ejercicio pág 32, Pizarra, Intervención..."></div>
+    <div class="row">
+      <div class="campo"><label>Tipo</label>
+        <select id="mac-tipo">
+          <option value="ejercicio">Ejercicio en clase</option>
+          <option value="pizarra">Ejercicio en pizarra</option>
+          <option value="intervencion">Intervención / Debate</option>
+          <option value="otro">Otro</option>
+        </select>
+      </div>
+    </div>
+    <div class="campo">
+      <label>Criterios de Evaluación</label>
+      <div id="mac-ce-sel" style="max-height:120px;overflow-y:auto;border:1px solid var(--borde);border-radius:6px;padding:6px;font-size:.8rem;background:#fafcfe">
+        <span style="color:var(--gris-m);font-style:italic">Sin CE configurados en este grupo.</span>
+      </div>
+    </div>
+    <div class="mdb">
+      <button class="btn bs" onclick="cerrarModal('m-actividad')">Cancelar</button>
+      <button class="btn bp" onclick="guardarActividad()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal CE -->
+<div class="mo" id="m-ce">
+  <div class="md" style="max-width:620px">
+    <h3>🎯 Banco de Criterios de Evaluación</h3>
+    <p style="color:var(--gris);font-size:.82rem;margin-bottom:6px">
+      Un CE por línea. Formato: <code>CÓDIGO | Descripción breve | Competencia específica (opcional)</code><br>
+      También acepta tabuladores como separador (copia directa desde Word/Excel).
+    </p>
+    <div class="campo">
+      <label>Pega aquí tus CE</label>
+      <textarea id="ce-txt" rows="12" placeholder="MAT.CE.1 | Sentido numérico&#10;MAT.CE.2 | Sentido de la medida | CE2&#10;MAT.CE.3 | Sentido espacial&#10;TEC.CE.1 | Resolución de problemas tecnológicos"></textarea>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+      <button class="btn bs sm" onclick="prevCE()">👁 Vista previa</button>
+      <label style="font-size:.82rem"><input type="checkbox" id="ce-repl" checked> Reemplazar banco actual</label>
+    </div>
+    <div id="ce-preview" style="display:none;margin-bottom:10px;max-height:200px;overflow-y:auto;border:1px solid var(--borde);border-radius:6px;padding:8px;font-size:.78rem"></div>
+    <div class="mdb">
+      <button class="btn bs" onclick="cerrarModal('m-ce')">Cancelar</button>
+      <button class="btn bp" onclick="importarCE()">Importar CE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// >>> SYNC ═══════════════════════════════════════════════════════════════
+// Sincronización segura entre dispositivos (v12)
+//  · Drive guarda un nº de revisión. Cada guardado indica sobre qué revisión se hizo (baseRev).
+//  · Si otro dispositivo guardó antes, el Apps Script RECHAZA el guardado y devuelve lo que hay.
+//  · Entonces la app calcula SOLO lo que ha cambiado este dispositivo (respecto a la última
+//    versión que bajó de Drive) y lo aplica encima de lo de Drive. Nunca se sube una copia vieja entera.
+const APP_VER = 'v16';
+const SK = 'cuaderno_v3';                    // datos de trabajo (este dispositivo)
+const SK_URL = 'cuaderno_drive_url';         // URL del Apps Script
+const SK_BASE = 'cuaderno_v3_base';          // última versión confirmada en Drive
+const SK_REV = 'cuaderno_v3_rev';            // revisión de esa versión
+const SK_GACT = 'cuaderno_gActual';          // grupo seleccionado (propio de cada dispositivo)
+const SK_PREV = 'cuaderno_v3_local_anterior';// copia local que había al pasar a v12
+const SK_DEV = 'cuaderno_dispositivo';
+
+let E = {grupos:[], gActual:null};
+let BASE = null;   // JSON (string) de la última versión de Drive, sin gActual
+let REV = null;    // revisión de BASE
+const _sync = {enCurso:false, pendiente:false, timer:null, revSesion:false, scriptAntiguo:false,
+               refrescoPendiente:false, ultimo:null, info:''};
+
+// ── utilidades ───────────────────────────────────────────────
+const clone = o => o===undefined ? undefined : JSON.parse(JSON.stringify(o));
+const igual = (a,b) => JSON.stringify(a)===JSON.stringify(b);
+const esObj = o => o!==null && typeof o==='object' && !Array.isArray(o);
+const esArrId = a => Array.isArray(a) && a.every(x => esObj(x) && x.id!==undefined && x.id!==null);
+function sinUI(o){ const c = clone(o) || {}; delete c.gActual; return c; }
+function hora(){ return new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}); }
+
+function dispositivo(){
+  let d = localStorage.getItem(SK_DEV);
+  if(!d){
+    d = (/iPad|Tablet|Android(?!.*Mobile)/i.test(navigator.userAgent)?'tablet':/Mobile|Android|iPhone/i.test(navigator.userAgent)?'movil':'pc')
+        + '-' + Math.random().toString(36).slice(2,6);
+    try{ localStorage.setItem(SK_DEV,d); }catch(e){}
+  }
+  return d;
+}
+
+// ── diferencias entre dos versiones (solo lo que cambió) ─────────────
+// Arrays de objetos con id (grupos, unidades, pruebas, actividades, CE) se comparan elemento a elemento.
+function diffOps(b, c, p, ops){
+  if(igual(b,c)) return ops;
+  if(esObj(b) && esObj(c)){
+    new Set([...Object.keys(b), ...Object.keys(c)]).forEach(k=>{
+      if(!(k in c)) ops.push({p:[...p,k], del:1});
+      else if(!(k in b)) ops.push({p:[...p,k], v:clone(c[k])});
+      else diffOps(b[k], c[k], [...p,k], ops);
+    });
+    return ops;
+  }
+  if(Array.isArray(b) && Array.isArray(c) && esArrId(b) && esArrId(c)){
+    const mb = new Map(b.map(x=>[String(x.id),x])), mc = new Map(c.map(x=>[String(x.id),x]));
+    mb.forEach((x,id)=>{ if(!mc.has(id)) ops.push({p:[...p,{id}], del:1}); });
+    mc.forEach((x,id)=>{
+      if(!mb.has(id)) ops.push({p:[...p,{id}], v:clone(x)});
+      else diffOps(mb.get(id), x, [...p,{id}], ops);
+    });
+    const ob = b.map(x=>String(x.id)).filter(id=>mc.has(id));
+    const oc = c.map(x=>String(x.id)).filter(id=>mb.has(id));
+    if(!igual(ob,oc)) ops.push({p, orden:c.map(x=>String(x.id))});
+    return ops;
+  }
+  // Listas sin id (alumnos, anotaciones, apartados) del mismo tamaño: posición a posición
+  if(Array.isArray(b) && Array.isArray(c) && b.length===c.length){
+    for(let i=0;i<c.length;i++) diffOps(b[i], c[i], [...p,String(i)], ops);
+    return ops;
+  }
+  ops.push({p, v:clone(c)});
+  return ops;
+}
+function pasoRuta(cont, s){
+  if(typeof s==='object') return Array.isArray(cont) ? cont.find(x=>esObj(x) && String(x.id)===s.id) : undefined;
+  return (esObj(cont)||Array.isArray(cont)) ? cont[s] : undefined;
+}
+function navegarRuta(T, ruta, crear){
+  let cur = T;
+  for(const s of ruta){
+    let nx = pasoRuta(cur, s);
+    if(nx===undefined || nx===null){
+      if(!crear || typeof s==='object' || !esObj(cur)) return undefined;
+      nx = cur[s] = {};
+    }
+    cur = nx;
+  }
+  return cur;
+}
+function aplicarOps(T, ops){
+  ops.forEach(op=>{
+    if(op.orden){
+      const arr = navegarRuta(T, op.p, false);
+      if(Array.isArray(arr)){
+        const pos = new Map(op.orden.map((id,i)=>[id,i]));
+        const k = x => pos.has(String(x&&x.id)) ? pos.get(String(x.id)) : 1e9;
+        arr.sort((a,b)=>k(a)-k(b));
+      }
+      return;
+    }
+    if(!op.p.length) return;
+    const padre = navegarRuta(T, op.p.slice(0,-1), !op.del);
+    if(padre===undefined || padre===null) return;      // lo que contenía se borró en otro dispositivo
+    const s = op.p[op.p.length-1];
+    if(typeof s==='object'){
+      if(!Array.isArray(padre)) return;
+      const i = padre.findIndex(x=>esObj(x) && String(x.id)===s.id);
+      if(op.del){ if(i>=0) padre.splice(i,1); }
+      else if(i>=0) padre[i] = clone(op.v); else padre.push(clone(op.v));
+    } else {
+      if(!esObj(padre) && !Array.isArray(padre)) return;
+      if(op.del) delete padre[s]; else padre[s] = clone(op.v);
+    }
+  });
+  return T;
+}
+// Aplica los cambios locales (respecto a BASE) sobre los datos remotos
+function fusionar(remoto){
+  const r = sinUI(remoto || {grupos:[]});
+  if(BASE===null) return r;                         // sin referencia fiable: manda Drive
+  const ops = diffOps(JSON.parse(BASE), sinUI(E), [], []);
+  return aplicarOps(r, ops);
+}
+function resumenDatos(d){
+  const gs=(d&&d.grupos)||[];
+  let u=0,dias=0,notas=0;
+  gs.forEach(g=>{
+    u+=(g.unidades||[]).length;
+    dias+=Object.keys(g.tareas||{}).length+Object.keys(g.clase||{}).length;
+    Object.values(g.notasPruebas||{}).forEach(p=>notas+=Object.keys(p||{}).length);
+  });
+  return gs.length+' grupos · '+u+' unidades · '+notas+' alumnos con notas de pruebas · '+dias+' días de tareas/clase';
+}
+function hayCambiosLocales(){ return BASE!==null && JSON.stringify(sinUI(E))!==BASE; }
+
+function normalizar(){
+  if(!esObj(E)) E = {};
+  if(!Array.isArray(E.grupos)) E.grupos = [];
+  if(!E.grupos.find(g=>g.id===E.gActual)){
+    let ga = null; try{ ga = localStorage.getItem(SK_GACT); }catch(e){}
+    E.gActual = E.grupos.find(g=>g.id===ga) ? ga : (E.grupos[0]?.id || null);
+  }
+}
+function persistLocal(){
+  try{
+    localStorage.setItem(SK, JSON.stringify(E));
+    if(E.gActual) localStorage.setItem(SK_GACT, E.gActual);
+    if(BASE!==null) localStorage.setItem(SK_BASE, BASE); else localStorage.removeItem(SK_BASE);
+    if(REV!==null) localStorage.setItem(SK_REV, String(REV)); else localStorage.removeItem(SK_REV);
+  }catch(e){ console.warn('localStorage', e); }
+}
+
+// ── URL de Drive ─────────────────────────────────────────────
+function getDriveUrl(){ return localStorage.getItem(SK_URL)||''; }
+function setDriveUrl(url){ localStorage.setItem(SK_URL, url.trim()); }
+function driveConfigurado(){ const u=getDriveUrl(); return !!u && u.startsWith('https://script.google.com'); }
+
+// ── Indicador de estado ──────────────────────────────────────
+function setEstadoDrive(estado, msg){
+  _sync.info = msg;
+  const el = document.getElementById('drive-estado');
+  if(!el) return;
+  const iconos = {ok:'☁️', guardando:'⏳', error:'⚠️', offline:'💾', noconf:'⚙️'};
+  const colores = {ok:'#81c784', guardando:'#90caf9', error:'#ff8a80', offline:'#e0e0e0', noconf:'#ffb74d'};
+  el.textContent = (iconos[estado]||'') + ' ' + msg;
+  el.title = msg + ' — pulsa para sincronizar';
+  el.style.color = colores[estado] || '#e0e0e0';
+}
+
+// ── Comunicación con el Apps Script ──────────────────────────
+async function apiGet(){
+  const u = getDriveUrl();
+  const r = await fetch(u + (u.includes('?')?'&':'?') + 't=' + Date.now(), {method:'GET', redirect:'follow'});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const d = await r.json();
+  if(d.ok===false) throw new Error(d.error||'Error del script');
+  if(d.rev===undefined) throw new Error('SCRIPT_ANTIGUO');
+  return d;
+}
+async function apiPost(body){
+  const r = await fetch(getDriveUrl(), {method:'POST', redirect:'follow', body:JSON.stringify(body)});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return await r.json();
+}
+
+// ── Integrar lo que hay en Drive ─────────────────────────────
+function integrarRemoto(datos, rev){
+  const antes = JSON.stringify(E);
+  const gLocal = E.gActual;
+  if(datos===null || datos===undefined){
+    // Drive vacío: todo lo local cuenta como cambio a subir
+    if(BASE===null) BASE = JSON.stringify({grupos:[]});
+    REV = rev;
+  } else if(rev!==REV || BASE===null){
+    // Sin referencia (primera vez, URL nueva…) y los datos de aquí NO coinciden con los de Drive:
+    // nunca se descarta nada sin preguntar.
+    if(BASE===null && E.grupos.length && !igual(sinUI(datos), sinUI(E))){
+      try{ localStorage.setItem(SK_PREV, JSON.stringify(sinUI(E))); }catch(e){}
+      const usarLocal = confirm(
+        '⚠️ Los datos de Drive y los de este dispositivo son distintos.\n\n'+
+        '· DRIVE: '+resumenDatos(datos)+'\n'+
+        '· ESTE DISPOSITIVO: '+resumenDatos(E)+'\n\n'+
+        'Aceptar → conservar los de ESTE DISPOSITIVO (se suben a Drive y sustituyen a los de allí).\n'+
+        'Cancelar → conservar los de DRIVE.\n\n'+
+        'Elijas lo que elijas, la otra versión queda guardada en Config → «Copia local anterior» (la de este dispositivo) '+
+        'o en la carpeta copias_seguridad de Drive (la de Drive).');
+      if(usarLocal){
+        BASE = JSON.stringify(sinUI(datos)); REV = rev;   // al no coincidir con E, se suben todos los datos de aquí
+        normalizar(); persistLocal();
+        return;
+      }
+    }
+    E = fusionar(datos);
+    E.gActual = gLocal;
+    BASE = JSON.stringify(sinUI(datos));
+    REV = rev;
+  }
+  normalizar();
+  persistLocal();
+  if(JSON.stringify(E)!==antes) refrescarVista();
+}
+
+async function subir(){
+  for(let intento=0; intento<5; intento++){
+    const enviado = JSON.stringify(sinUI(E));
+    setEstadoDrive('guardando','Guardando en Drive…');
+    const d = await apiPost({accion:'guardar', baseRev:REV, datos:JSON.parse(enviado), dispositivo:dispositivo(), app:APP_VER});
+    if(d.ok){
+      BASE = enviado; REV = d.rev; _sync.ultimo = new Date();
+      persistLocal();
+      if(hayCambiosLocales()) continue;   // has seguido anotando mientras se enviaba
+      setEstadoDrive('ok','Guardado · '+hora());
+      return;
+    }
+    if(d.conflicto){                       // otro dispositivo guardó antes: fusionar y reintentar
+      integrarRemoto(d.datos, d.rev);
+      if(!hayCambiosLocales()){ setEstadoDrive('ok','Sincronizado · '+hora()); return; }
+      continue;
+    }
+    throw new Error(d.error || 'Error desconocido al guardar');
+  }
+  throw new Error('Demasiados conflictos seguidos');
+}
+
+// motivo: 'inicio' | 'guardar' | 'manual' | 'poll' | 'visible' | 'online'
+async function sincronizar(motivo){
+  if(!driveConfigurado()){ setEstadoDrive('noconf','Drive no configurado — datos solo en este dispositivo'); return; }
+  if(_sync.scriptAntiguo && (motivo==='guardar'||motivo==='poll')){
+    setEstadoDrive('error','Apps Script antiguo — guardado solo en este dispositivo'); return;
+  }
+  if(_sync.enCurso){ _sync.pendiente = true; return; }
+  _sync.enCurso = true;
+  clearTimeout(_sync.timer);
+  try{
+    if(motivo==='inicio') setEstadoDrive('guardando','Cargando de Drive…');
+    if(motivo!=='guardar' || !_sync.revSesion){
+      const d = await apiGet();
+      _sync.revSesion = true; _sync.scriptAntiguo = false;
+      integrarRemoto(d.datos, d.rev);
+    }
+    if(hayCambiosLocales()) await subir();
+    else setEstadoDrive('ok', (motivo==='inicio'?'Cargado':'Sincronizado')+' · '+hora());
+  }catch(err){
+    manejarErrorSync(err);
+  }finally{
+    _sync.enCurso = false;
+    if(_sync.pendiente){ _sync.pendiente = false; programarSubida(400); }
+  }
+}
+function manejarErrorSync(err){
+  console.warn('Sync:', err);
+  const m = String(err && err.message || err);
+  if(m==='SCRIPT_ANTIGUO'){
+    _sync.scriptAntiguo = true;
+    setEstadoDrive('error','Apps Script antiguo — actualízalo (ver Config). Guardando solo aquí');
+    return;
+  }
+  if(/CLIENTE_ANTIGUO/.test(m)){ setEstadoDrive('error','Esta copia de la app es antigua: recarga la página'); return; }
+  setEstadoDrive('offline','Sin conexión con Drive — guardado aquí, se subirá luego');
+  programarSubida(30000);
+}
+function programarSubida(ms){
+  clearTimeout(_sync.timer);
+  _sync.timer = setTimeout(()=>sincronizar('guardar'), ms);
+}
+
+// ── Guardar (se llama tras cada cambio) ──────────────────────
+function save(){
+  normalizar();
+  persistLocal();
+  if(!driveConfigurado()) return;
+  if(_sync.scriptAntiguo){ setEstadoDrive('error','Apps Script antiguo — guardado solo en este dispositivo'); return; }
+  setEstadoDrive('guardando','Cambios pendientes…');
+  programarSubida(1500);
+}
+
+// ── Refrescar la pantalla sin molestar si estás escribiendo ───
+function campoActivo(){
+  const a = document.activeElement;
+  return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type!=='button';
+}
+function refrescarVista(){
+  if(typeof renderSec!=='function') return;
+  if(campoActivo()){ _sync.refrescoPendiente = true; return; }
+  _sync.refrescoPendiente = false;
+  try{ renderSelGrupo(); renderSec(secActual); }catch(e){ console.warn(e); }
+}
+
+// ── Carga inicial ────────────────────────────────────────────
+async function iniciarDatos(){
+  let localTxt = null;
+  try{ localTxt = localStorage.getItem(SK); if(localTxt) E = JSON.parse(localTxt); }catch(e){}
+  try{ BASE = localStorage.getItem(SK_BASE); const r = localStorage.getItem(SK_REV); REV = r!==null ? parseInt(r) : null; }catch(e){}
+  normalizar();
+  if(!driveConfigurado()){ setEstadoDrive('noconf','Drive no configurado — datos solo en este dispositivo'); return; }
+  // Paso desde la versión antigua: la copia local no es fiable → se aparta y manda Drive
+  if(BASE===null && localTxt){ try{ localStorage.setItem(SK_PREV, localTxt); }catch(e){} }
+  await sincronizar('inicio');
+}
+function iniciarAutoSync(){
+  setInterval(()=>{ if(document.visibilityState==='visible' && driveConfigurado()) sincronizar('poll'); }, 60000);
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && driveConfigurado()) sincronizar('visible'); });
+  window.addEventListener('online', ()=>sincronizar('online'));
+  document.addEventListener('focusout', ()=>{
+    if(_sync.refrescoPendiente) setTimeout(()=>{ if(!campoActivo()) refrescarVista(); }, 400);
+  });
+  window.addEventListener('beforeunload', e=>{
+    if(driveConfigurado() && !_sync.scriptAntiguo && hayCambiosLocales()){ e.preventDefault(); e.returnValue=''; }
+  });
+}
+// <<< SYNC ═══════════════════════════════════════════════════════════════
+
+let uActual = null, secActual = 'inicio';
+
+function GA(){return E.grupos.find(g=>g.id===E.gActual)||null;}
+
+function gDef(){
+  return {id:''+Date.now(),nombre:'',materia:'',curso:'',alumnos:[],unidades:[],
+    tareas:{},
+    clase:{},
+    actitud:{},
+    notasPruebas:{},
+    notaManual:{},
+    bancoCE:[],   // [{id, codigo, desc, ce}]  banco de criterios de evaluación
+    config:{
+      componentes:{
+        examenes:{activo:true,pct:70},
+        tareas:  {activo:true,pct:10,pctEnt:50,pctCal:50},
+        clase:   {activo:true,pct:10,pctEnt:50,pctCal:50},
+        actitud: {activo:false,pct:0},
+      },
+      escala:{SF:5,BI:6,NT:7,SB:9}
+    }
+  };
+}
+
+// ══════════════════════════ NAV ══════════════════════════
+function irSec(n){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('activa'));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('activo'));
+  document.getElementById('sec-'+n).classList.add('activa');
+  document.querySelector('[data-s="'+n+'"]').classList.add('activo');
+  secActual=n; renderSec(n);
+}
+function renderSec(n){
+  if(n==='inicio')renderInicio();
+  else if(n==='tareas')renderTareas();
+  else if(n==='clase')renderClase();
+  else if(n==='examenes')renderExamenes();
+  else if(n==='actitud')renderActitud();
+  else if(n==='notas')renderNotas();
+  else if(n==='ce')renderCoberturaCE();
+  else if(n==='calendario')renderCalendario();
+  else if(n==='config')renderConfig();
+}
+
+// ══════════════════════════ GRUPOS ══════════════════════════
+function renderSelGrupo(){
+  const s=document.getElementById('selGrupo');
+  s.innerHTML='<option value="">— Selecciona grupo —</option>';
+  E.grupos.forEach(g=>{
+    const o=document.createElement('option');
+    o.value=g.id; o.textContent=g.nombre||(g.materia||'Sin nombre');
+    if(g.id===E.gActual)o.selected=true; s.appendChild(o);
+  });
+  visInicio();
+}
+function cambiarGrupo(id){E.gActual=id||null;persistLocal();uActual=null;renderSec(secActual);renderSelGrupo();visInicio();}
+
+function abrirMGrupo(id){
+  const g=id&&GA()?.id===id?GA():id?E.grupos.find(x=>x.id===id):null;
+  document.getElementById('mg-id').value=id||'';
+  document.getElementById('mg-nombre').value=g?.nombre||'';
+  document.getElementById('mg-materia').value=g?.materia||'';
+  document.getElementById('mg-curso').value=g?.curso||'';
+  document.getElementById('m-grupo-titulo').textContent=id?'✏️ Editar grupo':'📚 Nuevo grupo';
+  abrirModal('m-grupo');
+}
+function guardarGrupo(){
+  const nombre=document.getElementById('mg-nombre').value.trim();
+  if(!nombre){alert('Nombre obligatorio.');return;}
+  const id=document.getElementById('mg-id').value;
+  if(id){
+    const g=E.grupos.find(x=>x.id===id);
+    if(g){g.nombre=nombre;g.materia=document.getElementById('mg-materia').value.trim();g.curso=document.getElementById('mg-curso').value.trim();}
+  } else {
+    const g=gDef();g.nombre=nombre;g.materia=document.getElementById('mg-materia').value.trim();g.curso=document.getElementById('mg-curso').value.trim();
+    E.grupos.push(g);E.gActual=g.id;
+  }
+  save();cerrarModal('m-grupo');renderSelGrupo();visInicio();renderConfig();renderInicio();
+}
+function eliminarGrupo(id){
+  const g=E.grupos.find(x=>x.id===id);
+  if(!confirm('¿Eliminar "'+g?.nombre+'"? Se perderán TODOS sus datos.'))return;
+  E.grupos=E.grupos.filter(x=>x.id!==id);
+  if(E.gActual===id)E.gActual=E.grupos[0]?.id||null;
+  save();renderSelGrupo();renderConfig();visInicio();
+}
+
+// ══════════════════════════ ALUMNOS ══════════════════════════
+function chip(a){
+  const u=a.toUpperCase();
+  let c='';
+  if(u.includes('TDAH')||u.includes('TDA'))c='ct';
+  else if(u.includes('DIX')||u.includes('DISLEX'))c='cd';
+  else if(u.includes('ADAP'))c='ca';
+  else if(u.includes('REP'))c='cr';
+  return '<span class="chip '+c+'">'+a+'</span>';
+}
+function chips(a){return(a.anotaciones||[]).map(chip).join('');}
+
+function abrirMAlumno(idx){
+  const g=GA();
+  document.getElementById('ma-idx').value=idx!==undefined?idx:'';
+  if(idx!==undefined&&g){
+    const a=g.alumnos[idx];
+    document.getElementById('ma-nombre').value=a.nombre;
+    document.getElementById('ma-anot').value=(a.anotaciones||[]).join(', ');
+    document.getElementById('ma-obs').value=a.obs||'';
+    document.getElementById('m-alumno-t').textContent='✏️ Editar alumno';
+  } else {
+    document.getElementById('ma-nombre').value='';
+    document.getElementById('ma-anot').value='';
+    document.getElementById('ma-obs').value='';
+    document.getElementById('m-alumno-t').textContent='👤 Añadir alumno';
+  }
+  abrirModal('m-alumno');
+}
+function guardarAlumno(){
+  const g=GA();if(!g)return;
+  const nombre=document.getElementById('ma-nombre').value.trim();
+  if(!nombre){alert('Nombre obligatorio.');return;}
+  const anotaciones=document.getElementById('ma-anot').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const obs=document.getElementById('ma-obs').value.trim();
+  const idx=document.getElementById('ma-idx').value;
+  if(idx!=='')g.alumnos[parseInt(idx)]={nombre,anotaciones,obs};
+  else g.alumnos.push({nombre,anotaciones,obs});
+  save();cerrarModal('m-alumno');renderConfig();if(secActual==='inicio')renderInicio();
+}
+function eliminarAlumno(idx){
+  const g=GA();if(!g)return;
+  const nombre=g.alumnos[idx]?.nombre||'este alumno';
+  if(!confirm('¿Eliminar a '+nombre+'?'))return;
+  g.alumnos.splice(idx,1);
+  save();renderConfig();if(secActual==='inicio')renderInicio();
+}
+function importarAlumnos(){
+  const g=GA();if(!g)return;
+  const txt=document.getElementById('imp-txt').value.trim();
+  if(!txt){alert('Pega la lista.');return;}
+  const nuevos=txt.split('\n').map(l=>{
+    const p=l.trim().split(/\t/);
+    return{nombre:p[0].trim(),anotaciones:p[1]?p[1].split(',').map(s=>s.trim()).filter(Boolean):[],obs:''};
+  }).filter(a=>a.nombre);
+  if(document.getElementById('imp-repl').checked)g.alumnos=nuevos;
+  else g.alumnos=[...g.alumnos,...nuevos];
+  save();cerrarModal('m-importar');renderConfig();if(secActual==='inicio')renderInicio();
+}
+
+// Lista de alumnos en orden alfabético (Apellidos, Nombre), sin números ni anotaciones
+function listaAlumnosAZ(g){
+  return g.alumnos
+    .map(a=>String(a.nombre||'').replace(/\s+,/g,',').replace(/\s{2,}/g,' ').trim())
+    .filter(Boolean)
+    .sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
+}
+function exportarListaAlumnos(){
+  const g=GA();if(!g){alert('Selecciona un grupo.');return;}
+  if(!g.alumnos.length){alert('Este grupo no tiene alumnos.');return;}
+  dl(listaAlumnosAZ(g).join('\r\n')+'\r\n','alumnos_'+g.nombre.replace(/[^\wÀ-ÿ]+/g,'_')+'.txt','text/plain;charset=utf-8;');
+}
+async function copiarListaAlumnos(){
+  const g=GA();if(!g){alert('Selecciona un grupo.');return;}
+  if(!g.alumnos.length){alert('Este grupo no tiene alumnos.');return;}
+  const txt=listaAlumnosAZ(g).join('\n');
+  try{await navigator.clipboard.writeText(txt);alert('✅ Lista copiada ('+g.alumnos.length+' alumnos). Pégala donde quieras.');}
+  catch(e){prompt('No se pudo copiar automáticamente. Selecciona y copia:',txt);}
+}
+
+// ══════════════════════════ INICIO ══════════════════════════
+function visInicio(){
+  const g=GA();
+  document.getElementById('ini-vacio').style.display=g?'none':'block';
+  document.getElementById('ini-grupo').style.display=g?'block':'none';
+}
+function renderInicio(){
+  visInicio();const g=GA();if(!g)return;
+  document.getElementById('ini-titulo').textContent=g.nombre+(g.curso?' · '+g.curso:'');
+  document.getElementById('ini-n').textContent='('+g.alumnos.length+' alumnos)';
+  document.getElementById('ini-resumen').innerHTML=
+    '<div class="rc"><div class="et">Alumnos</div><div class="vl">'+g.alumnos.length+'</div></div>'+
+    '<div class="rc"><div class="et">Unidades</div><div class="vl">'+((g.unidades||[]).length)+'</div></div>'+
+    '<div class="rc"><div class="et">Días tareas</div><div class="vl">'+Object.keys(g.tareas||{}).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)&&diaTareasTieneDatos(g.tareas[f])).length+'</div></div>'+
+    '<div class="rc"><div class="et">Materia</div><div class="vl" style="font-size:.85rem">'+(g.materia||'—')+'</div></div>';
+  const lista=document.getElementById('ini-lista');
+  lista.innerHTML=g.alumnos.length?g.alumnos.map((a,i)=>
+    '<div class="af"><span class="anum">'+(i+1)+'</span><span class="anombre">'+a.nombre+'</span><span>'+chips(a)+'</span></div>'
+  ).join(''):'<p style="color:var(--gris);font-size:.85rem">Sin alumnos. Ve a Configuración.</p>';
+}
+
+// ══════════════════════════ FECHAS ══════════════════════════
+function hoy(){return new Date().toISOString().split('T')[0];}
+
+// Un día cuenta solo si hay algo real anotado
+function diaTareasTieneDatos(d){
+  if(!d)return false;
+  return Object.keys(d).some(k=>(k==='desc'||k==='totalQ')?String(d[k]??'').trim()!=='':true);
+}
+function diaClaseTieneDatos(d){return !!d&&((d.actividades||[]).length>0);}
+function diaActitudTieneDatos(d){return !!d&&Object.keys(d).length>0;}
+// Borra los días vacíos que se hubieran guardado antes (solo por pasar por la fecha)
+function limpiarDiasVacios(){
+  let n=0;
+  (E.grupos||[]).forEach(g=>{
+    [['tareas',diaTareasTieneDatos],['clase',diaClaseTieneDatos],['actitud',diaActitudTieneDatos]].forEach(([k,fn])=>{
+      Object.keys(g[k]||{}).forEach(f=>{
+        if(/^\d{4}-\d{2}-\d{2}$/.test(f)&&!fn(g[k][f])){delete g[k][f];n++;}
+      });
+    });
+  });
+  return n;
+}
+const fIds={t:'fTarea',c:'fClase',a:'fActitud'};
+function hoyFecha(k){document.getElementById(fIds[k]).value=hoy();renderSec({t:'tareas',c:'clase',a:'actitud'}[k]);}
+function chgFecha(k,d){
+  const el=document.getElementById(fIds[k]);
+  const dt=new Date((el.value||hoy())+'T12:00:00');dt.setDate(dt.getDate()+d);
+  el.value=dt.toISOString().split('T')[0];renderSec({t:'tareas',c:'clase',a:'actitud'}[k]);
+}
+function fmtFechaCorta(f){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(f||'');return m?m[3]+'/'+m[2]+'/'+m[1]:'';}
+function fmtFecha(f){
+  const d=new Date(f+'T12:00:00');
+  const dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  return dias[d.getDay()]+', '+d.toLocaleDateString('es-ES');
+}
+
+// ══════════════════════════ TAREAS DIARIAS ══════════════════════════
+// Calidad: nº de ejercicios bien sobre un total que fijas cada día (igual que en Clase).
+// Días antiguos (sin total guardado) = total 3, que equivale a la escala 0-3 anterior.
+function totQTarea(d){return(!d||d.totalQ===undefined)?3:(parseFloat(d.totalQ)||0);}
+function diaTarea(g,f){if(!g.tareas)g.tareas={};if(!g.tareas[f])g.tareas[f]={totalQ:''};return g.tareas[f];}
+
+function renderTareas(){
+  const g=GA();if(!g)return;
+  const el=document.getElementById('fTarea');if(!el.value)el.value=hoy();
+  const f=el.value;
+  document.getElementById('fTareaLbl').textContent=fmtFecha(f);
+  const existe=!!(g.tareas&&g.tareas[f]);
+  const dT=existe?g.tareas[f]:{};   // solo lectura: no se crea el día hasta que se anote algo
+  document.getElementById('descTarea').value=dT.desc||'';
+  const tv=existe?(dT.totalQ===undefined?3:dT.totalQ):'';
+  const tqEl=document.getElementById('tqTarea');
+  tqEl.value=tv;
+  const tq=existe?totQTarea(dT):0;
+  tqEl.style.background=(String(tv)===''||tq<=0)?'#fff9c4':'';
+  const cont=document.getElementById('lista-tareas');
+  if(!g.alumnos.length){cont.innerHTML='<p style="color:var(--gris);font-size:.85rem">Añade alumnos en Configuración.</p>';return;}
+  cont.innerHTML=g.alumnos.map((a,i)=>{
+    const ve=dT[i]!==undefined?String(dT[i]):'';
+    const vq=dT[i+'_q']!==undefined?String(dT[i+'_q']):'';
+    const entBtns=['0','1','2','F','M'].map(op=>
+      '<button class="rrb '+(ve===op?'s'+op:'')+'" onclick="setTarea(\''+f+'\','+i+',\''+op+'\')" title="'+opLbl(op)+'">'+op+'</button>'
+    ).join('');
+    return '<div class="rrf">'+
+      '<span class="anum">'+(i+1)+'</span>'+
+      '<span class="rrn">'+a.nombre+chips(a)+'</span>'+
+      '<span style="font-size:.7rem;color:var(--gris);margin-right:2px">Entrega</span>'+
+      '<span class="rrb-wrap">'+entBtns+'</span>'+
+      '<span style="font-size:.7rem;color:var(--gris);margin:0 2px 0 8px">Calidad</span>'+
+      '<input type="number" class="qin-t" min="0" max="'+(tq>0?tq:'')+'" step=".5" value="'+vq+'" title="Ejercicios bien" '+
+      'oninput="setTareaQ(\''+f+'\','+i+',this)">'+
+      '<span class="qt-lbl" style="font-size:.75rem;color:var(--gris);min-width:28px">/'+(tq>0?tq:'?')+'</span>'+
+      '</div>';
+  }).join('');
+  renderHistTareas();
+}
+function opLbl(op){return{'0':'No entregado','1':'A medias','2':'Completo','F':'Falta a clase','M':'Sin material'}[op]||op;}
+
+function setTarea(f,i,v){
+  const g=GA();if(!g)return;
+  const d=diaTarea(g,f);
+  d[i]=String(d[i])===v?undefined:v;
+  if(d[i]===undefined)delete d[i];
+  save();renderTareas();
+}
+function setTotalQTarea(val){
+  const g=GA();if(!g)return;
+  const f=document.getElementById('fTarea').value;
+  const d=diaTarea(g,f);
+  d.totalQ=val;
+  save();
+  const t=totQTarea(d);
+  document.querySelectorAll('#lista-tareas .qin-t').forEach(el=>{el.max=t>0?t:'';});
+  document.querySelectorAll('#lista-tareas .qt-lbl').forEach(el=>{el.textContent='/'+(t>0?t:'?');});
+  document.getElementById('tqTarea').style.background=(val===''||t<=0)?'#fff9c4':'';
+  renderHistTareas();
+}
+function setTareaQ(f,i,el){
+  const g=GA();if(!g)return;
+  const d=diaTarea(g,f);
+  const t=totQTarea(d);
+  let v=el.value;
+  if(v!==''){
+    let n=parseFloat(v);
+    if(isNaN(n)||n<0){n=0;el.value=0;}
+    if(t>0&&n>t){n=t;el.value=t;}   // no puede haber más aciertos que ejercicios evaluados
+    v=String(n);
+  }
+  const key=i+'_q';
+  if(v==='')delete d[key];else d[key]=v;
+  save();
+  renderHistTareas();   // sin redibujar la lista: no pierdes el foco al teclear
+}
+function guardarDescTarea(){
+  const g=GA();if(!g)return;
+  const f=document.getElementById('fTarea').value;
+  diaTarea(g,f).desc=document.getElementById('descTarea').value;save();
+}
+
+function calcNotaTareas(g,ai){return calcNotaTareasEv(g,ai,null);}
+function calcNotaClase(g,ai){return calcNotaClaseEv(g,ai,null);}
+
+function renderHistTareas(){
+  const g=GA();if(!g)return;
+  const fechas=Object.keys(g.tareas||{}).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)&&diaTareasTieneDatos(g.tareas[f])).sort().reverse().slice(0,10);
+  const cont=document.getElementById('hist-tareas');
+  if(!fechas.length){cont.innerHTML='<p style="color:var(--gris);font-size:.85rem">Sin registros.</p>';return;}
+  let html='<div class="tw"><table><tr>'+
+    '<th class="tl">Fecha</th><th>Tarea</th>'+
+    '<th title="Entregado completo">✅ 2</th><th title="A medias">⚠️ 1</th><th title="No entregado">❌ 0</th>'+
+    '<th title="Falta a clase" style="border-left:2px solid var(--azul-c)">🔵 F</th>'+
+    '<th title="Sin material">📦 M</th>'+
+    '<th title="Total de ejercicios evaluados (calidad)" style="border-left:2px solid var(--azul-c)">Total cal.</th>'+
+    '</tr>'+
+    fechas.map(f=>{
+      const d=g.tareas[f]||{};
+      let c2=0,c1=0,c0=0,cF=0,cM=0;
+      g.alumnos.forEach((_,i)=>{
+        const v=String(d[i]||'');
+        if(v==='2')c2++;else if(v==='1')c1++;else if(v==='0')c0++;else if(v==='F')cF++;else if(v==='M')cM++;
+      });
+      const t=totQTarea(d);
+      const dd=new Date(f+'T12:00:00');
+      return '<tr><td>'+dd.toLocaleDateString('es-ES')+'</td><td class="tl">'+(d.desc||'—')+'</td>'+
+        '<td style="color:var(--verde)">'+c2+'</td>'+
+        '<td style="color:var(--amarillo)">'+c1+'</td>'+
+        '<td style="color:var(--rojo)">'+c0+'</td>'+
+        '<td style="color:#7b1fa2;border-left:2px solid var(--azul-c)">'+cF+'</td>'+
+        '<td style="color:var(--naranja)">'+cM+'</td>'+
+        '<td style="border-left:2px solid var(--azul-c);'+(t>0?'':'background:#fff9c4')+'">'+(t>0?t:'—')+'</td></tr>';
+    }).join('')+'</table></div>';
+
+  // Tabla resumen por alumno
+  if(g.alumnos.length){
+    const fmt=n=>n!==null?n.toFixed(1):'—';
+    const col=n=>{if(n===null)return '';if(n>=7)return 'color:var(--verde)';if(n>=5)return 'color:var(--naranja)';return 'color:var(--rojo)';};
+    html+='<h3 style="margin-top:14px;margin-bottom:6px;font-size:.88rem;color:var(--azul)">Resumen por alumno</h3>'+
+      '<div class="tw"><table><tr><th class="tl">Alumno</th>'+
+      '<th>Nota entrega</th><th>Nota calidad</th><th>Nota tareas</th></tr>'+
+      g.alumnos.map((a,ai)=>{
+        const {nEnt,nCal}=calcNotasTareasDetalle(g,ai,null);
+        const nT=calcNotaTareasEv(g,ai,null);
+        return '<tr><td class="tl">'+a.nombre+'</td>'+
+          '<td style="'+col(nEnt)+'">'+fmt(nEnt)+'</td>'+
+          '<td style="'+col(nCal)+'">'+fmt(nCal)+'</td>'+
+          '<td style="font-weight:700;'+col(nT)+'">'+fmt(nT)+'</td></tr>';
+      }).join('')+'</table></div>';
+  }
+  cont.innerHTML=html;
+}
+
+// ══════════════════════════ TAREAS DE CLASE ══════════════════════════
+function renderClase(){
+  const g=GA();if(!g)return;
+  const el=document.getElementById('fClase');if(!el.value)el.value=hoy();
+  const f=el.value;
+  document.getElementById('fClaseLbl').textContent=fmtFecha(f);
+  const acts=((g.clase&&g.clase[f])||{}).actividades||[];   // solo lectura: no se crea el día hasta añadir una actividad
+  const cont=document.getElementById('lista-clase');
+  if(!g.alumnos.length){cont.innerHTML='<p style="color:var(--gris);font-size:.85rem">Añade alumnos en Configuración.</p>';renderHistClase();return;}
+  if(!acts.length){cont.innerHTML='<p style="color:var(--gris);font-size:.85rem">Sin actividades este día. Pulsa "+ Añadir actividad".</p>';renderHistClase();return;}
+
+  // Tabla: filas=alumnos, columnas=actividades (entrega+calidad por actividad)
+  let html='<div class="tw"><table><tr><th class="tl">Alumno</th>';
+  acts.forEach((ac,ai_)=>{
+    html+='<th colspan="2" style="background:var(--azul-c)">'+
+      ac.desc+'<br><span style="font-weight:400;font-size:.7rem;color:var(--gris)">'+tipoAct(ac.tipo)+'</span>'+
+      ' <button style="background:none;border:none;cursor:pointer;color:var(--rojo);font-size:.7rem" onclick="eliminarActividad(\''+f+'\',\''+ac.id+'\')" title="Eliminar actividad">✕</button>'+
+      '</th>';
+  });
+  html+='</tr><tr><th class="tl"></th>';
+  acts.forEach(ac=>{
+    const tv=ac.totalQ===undefined?3:ac.totalQ;   // actividades antiguas: total 3 (equivale a la escala 0-3 anterior)
+    html+='<th style="font-size:.7rem">Entrega</th>'+
+      '<th style="font-size:.7rem;white-space:nowrap">Calidad · total '+
+      '<input type="number" min="0" step="1" id="tq-'+ac.id+'" value="'+tv+'" placeholder="nº" title="Nº total de ejercicios evaluados" '+
+      'oninput="setTotalQ(\''+f+'\',\''+ac.id+'\',this.value)" '+
+      'style="width:46px;padding:3px;border:1px solid var(--borde);border-radius:4px;text-align:center;font-size:.78rem;font-weight:700;'+
+      (String(tv)===''?'background:#fff9c4':'')+'"></th>';
+  });
+  html+='</tr>';
+
+  g.alumnos.forEach((a,i)=>{
+    html+='<tr><td class="tl">'+a.nombre+chips(a)+'</td>';
+    acts.forEach(ac=>{
+      const kv=i+'_'+ac.id, kq=i+'_q_'+ac.id;
+      const tq=totQAct(ac);
+      const ve=g.clase[f][kv]!==undefined?String(g.clase[f][kv]):'';
+      const vq=g.clase[f][kq]!==undefined?String(g.clase[f][kq]):'';
+      html+='<td><span class="rrb-wrap" style="display:flex;gap:2px;justify-content:center">'+
+        ['0','1','2','F'].map(op=>'<button class="rrb '+(ve===op?'s'+op:'')+'" style="width:28px;height:28px;font-size:.72rem" onclick="setClase(\''+f+'\','+i+',\''+ac.id+'\',\''+op+'\',false)" title="'+opLbl(op)+'">'+op+'</button>').join('')+
+        '</span></td>'+
+        '<td><input type="number" class="qin-'+ac.id+'" min="0" max="'+(tq>0?tq:'')+'" step=".5" value="'+vq+'" title="Ejercicios bien" '+
+        'oninput="setClaseQ(\''+f+'\','+i+',\''+ac.id+'\',this)" style="width:56px"></td>';
+    });
+    html+='</tr>';
+  });
+  html+='</table></div>';
+  cont.innerHTML=html;
+  renderHistClase();
+}
+function tipoAct(t){return{ejercicio:'Ejercicio',pizarra:'Pizarra',intervencion:'Intervención',otro:'Otro'}[t]||t;}
+
+function abrirMActividad(f,idx){
+  const fecha=f||document.getElementById('fClase').value||hoy();
+  document.getElementById('mac-fecha').value=fecha;
+  document.getElementById('mac-idx').value=idx!==undefined?idx:'';
+  document.getElementById('mac-desc').value='';
+  document.getElementById('mac-tipo').value='ejercicio';
+  document.getElementById('m-act-t').textContent='🎯 Nueva actividad de clase';
+  renderCESelector('mac-ce-sel',[]);
+  abrirModal('m-actividad');
+}
+function guardarActividad(){
+  const g=GA();if(!g)return;
+  const f=document.getElementById('mac-fecha').value;
+  const desc=document.getElementById('mac-desc').value.trim();
+  if(!desc){alert('Describe la actividad.');return;}
+  const tipo=document.getElementById('mac-tipo').value;
+  const ce=getCESeleccionados('mac-ce-sel');
+  if(!g.clase)g.clase={};if(!g.clase[f])g.clase[f]={actividades:[]};
+  if(!g.clase[f].actividades)g.clase[f].actividades=[];
+  g.clase[f].actividades.push({id:''+Date.now(),desc,tipo,ce,totalQ:''});
+  save();cerrarModal('m-actividad');renderClase();
+}
+function eliminarActividad(f,actId){
+  const g=GA();if(!g)return;
+  if(!confirm('¿Eliminar esta actividad? Se perderán sus notas.'))return;
+  if(g.clase[f]){
+    g.clase[f].actividades=g.clase[f].actividades.filter(a=>a.id!==actId);
+    // limpiar notas de esa actividad
+    Object.keys(g.clase[f]).forEach(k=>{if(k.includes(actId))delete g.clase[f][k];});
+  }
+  save();renderClase();
+}
+function setClase(f,ai,actId,v,esCalidad){
+  const g=GA();if(!g)return;
+  if(!g.clase[f])g.clase[f]={actividades:[]};
+  const key=ai+(esCalidad?'_q_':'_')+actId;
+  g.clase[f][key]=String(g.clase[f][key])===v?undefined:v;
+  if(g.clase[f][key]===undefined)delete g.clase[f][key];
+  save();renderClase();
+}
+
+// Total de ejercicios evaluados en una actividad (calidad). Antiguas (sin campo) = 3, como la escala 0-3 anterior.
+function totQAct(ac){return ac.totalQ===undefined?3:(parseFloat(ac.totalQ)||0);}
+
+function setTotalQ(f,actId,val){
+  const g=GA();if(!g)return;
+  const ac=((g.clase||{})[f]?.actividades||[]).find(a=>a.id===actId);
+  if(!ac)return;
+  ac.totalQ=val;
+  save();
+  const t=totQAct(ac);
+  document.querySelectorAll('.qin-'+actId).forEach(el=>{el.max=t>0?t:'';});
+  const inp=document.getElementById('tq-'+actId);
+  if(inp)inp.style.background=(val===''||t<=0)?'#fff9c4':'';
+  renderHistClase();
+}
+function setClaseQ(f,ai,actId,el){
+  const g=GA();if(!g)return;
+  if(!g.clase[f])g.clase[f]={actividades:[]};
+  const ac=(g.clase[f].actividades||[]).find(a=>a.id===actId);
+  const t=ac?totQAct(ac):0;
+  let v=el.value;
+  if(v!==''){
+    let n=parseFloat(v);
+    if(isNaN(n)||n<0){n=0;el.value=0;}
+    if(t>0&&n>t){n=t;el.value=t;}   // no puede haber más aciertos que ejercicios evaluados
+    v=String(n);
+  }
+  const key=ai+'_q_'+actId;
+  if(v==='')delete g.clase[f][key];else g.clase[f][key]=v;
+  save();
+  renderHistClase();   // actualiza el resumen sin tocar la tabla (no pierdes el foco al teclear)
+}
+
+function renderHistClase(){
+  const g=GA();if(!g)return;
+  const fechas=Object.keys(g.clase||{}).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)&&diaClaseTieneDatos(g.clase[f])).sort().reverse().slice(0,8);
+  const cont=document.getElementById('hist-clase');
+  if(!fechas.length){cont.innerHTML='<p style="color:var(--gris);font-size:.85rem">Sin registros.</p>';return;}
+  let html='<div class="tw"><table><tr><th class="tl">Fecha</th><th>Actividades</th><th>✅</th><th>❌</th><th>🔵F</th></tr>'+
+    fechas.map(f=>{
+      const d=g.clase[f]||{};
+      const acts=d.actividades||[];
+      let c2=0,c0=0,cF=0;
+      g.alumnos.forEach((_,i)=>{
+        acts.forEach(ac=>{
+          const v=String(d[i+'_'+ac.id]||'');
+          if(v==='2'||v==='1')c2++;else if(v==='0')c0++;else if(v==='F')cF++;
+        });
+      });
+      const dd=new Date(f+'T12:00:00');
+      return '<tr><td>'+dd.toLocaleDateString('es-ES')+'</td><td class="tl">'+acts.map(a=>a.desc).join(', ')+'</td>'+
+        '<td style="color:var(--verde)">'+c2+'</td><td style="color:var(--rojo)">'+c0+'</td><td style="color:#7b1fa2">'+cF+'</td></tr>';
+    }).join('')+'</table></div>';
+
+  // Resumen por alumno
+  if(g.alumnos.length){
+    const fmt=n=>n!==null?n.toFixed(1):'—';
+    const col=n=>{if(n===null)return '';if(n>=7)return 'color:var(--verde)';if(n>=5)return 'color:var(--naranja)';return 'color:var(--rojo)';};
+    html+='<h3 style="margin-top:14px;margin-bottom:6px;font-size:.88rem;color:var(--azul)">Resumen por alumno</h3>'+
+      '<div class="tw"><table><tr><th class="tl">Alumno</th>'+
+      '<th>Nota entrega</th><th>Nota calidad</th><th>Nota clase</th></tr>'+
+      g.alumnos.map((a,ai)=>{
+        const {nEnt,nCal}=calcNotasClaseDetalle(g,ai,null);
+        const nC=calcNotaClaseEv(g,ai,null);
+        return '<tr><td class="tl">'+a.nombre+'</td>'+
+          '<td style="'+col(nEnt)+'">'+fmt(nEnt)+'</td>'+
+          '<td style="'+col(nCal)+'">'+fmt(nCal)+'</td>'+
+          '<td style="font-weight:700;'+col(nC)+'">'+fmt(nC)+'</td></tr>';
+      }).join('')+'</table></div>';
+  }
+  cont.innerHTML=html;
+}
+
+// ══════════════════════════ EXÁMENES ══════════════════════════
+function abrirMUnidad(id){
+  const g=GA();
+  const u=id?(g?.unidades||[]).find(x=>x.id===id):null;
+  document.getElementById('mu-id').value=id||'';
+  document.getElementById('mu-nombre').value=u?.nombre||'';
+  document.getElementById('mu-corto').value=u?.corto||'';
+  document.getElementById('mu-eval').value=u?.eval||document.getElementById('evalSel')?.value||'1';
+  document.getElementById('m-unidad-t').textContent=id?'✏️ Editar unidad':'📖 Nueva unidad';
+  abrirModal('m-unidad');
+}
+function guardarUnidad(){
+  const g=GA();if(!g)return;
+  const nombre=document.getElementById('mu-nombre').value.trim();
+  if(!nombre){alert('Nombre obligatorio.');return;}
+  const corto=document.getElementById('mu-corto').value.trim();
+  const eval_=parseInt(document.getElementById('mu-eval').value);
+  const id=document.getElementById('mu-id').value;
+  if(!g.unidades)g.unidades=[];
+  if(id){const u=g.unidades.find(x=>x.id===id);if(u){u.nombre=nombre;u.corto=corto;u.eval=eval_;}}
+  else g.unidades.push({id:''+Date.now(),nombre,corto,eval:eval_,pruebas:[]});
+  save();cerrarModal('m-unidad');renderExamenes();
+}
+function eliminarUnidad(id){
+  const g=GA();if(!g)return;
+  const u=(g.unidades||[]).find(x=>x.id===id);
+  if(!confirm('¿Eliminar "'+u?.nombre+'"?'))return;
+  g.unidades=g.unidades.filter(x=>x.id!==id);
+  if(uActual===id)uActual=null;
+  save();renderExamenes();
+}
+
+function abrirMPrueba(uid,pid){
+  const g=GA();if(!g)return;
+  const u=(g.unidades||[]).find(x=>x.id===uid);
+  const p=pid?(u?.pruebas||[]).find(x=>x.id===pid):null;
+  document.getElementById('mp-uid').value=uid;
+  document.getElementById('mp-pid').value=pid||'';
+  document.getElementById('mp-nombre').value=p?.nombre||'';
+  document.getElementById('mp-peso').value=p?.peso!==undefined?p.peso:'';
+  document.getElementById('mp-tipo').value=p?.tipo||'examen';
+  document.getElementById('mp-fecha').value=p?.fecha||'';
+  document.getElementById('mp-lista').innerHTML='';
+  document.getElementById('m-prueba-t').textContent=pid?'✏️ Editar prueba':'📋 Nueva prueba';
+  renderCESelector('mp-ce-sel',p?.ce||[]);
+  if(p){p.preguntas.forEach((q,qi)=>mpAddQ(q.nombre,q.max,q.criterio,q.ceLista,qi));}
+  else{mpSetPesoPorTipo();mpAddQ();mpAddQ();mpAddQ();}
+  abrirModal('m-prueba');
+}
+
+function mpSetPesoPorTipo(){
+  const tipo=document.getElementById('mp-tipo').value;
+  const el=document.getElementById('mp-peso');
+  if(tipo==='examen')el.value=80;
+  else if(tipo==='ejercicios')el.value=20;
+  else el.value='';
+}
+function mpEsc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function mpAddQ(n,m,c,ceLista,orig){
+  const banco=getBancoCE();
+  const l=document.getElementById('mp-lista');
+  const i=l.children.length+1;
+  const d=document.createElement('div');
+  d.className='mprow';
+  // orig = posición que ocupaba este apartado en la prueba guardada (para no descolocar las notas al quitar apartados)
+  d.dataset.orig=(orig===undefined||orig===null)?'':String(orig);
+  d.style.cssText='border:1px solid var(--gris-c);border-radius:6px;padding:8px;margin-bottom:8px;background:#fafcfe';
+  const nombreDef=n!==undefined?n:String(i);
+  const auto=(n===undefined||String(n)===String(i));   // nombre automático (número) → se renumera solo
+  const selCE=new Set(ceLista||[]);
+  const ceHtml=banco.length?
+    '<div class="campo" style="margin:4px 0 0"><label style="font-size:.72rem">CE de este apartado (opc.)</label>'+
+    '<div class="mpce-sel" style="max-height:80px;overflow-y:auto;padding:4px;border:1px solid var(--borde);border-radius:4px;font-size:.72rem;background:#fff">'+
+    banco.map(ce=>'<label style="display:flex;align-items:center;gap:4px;padding:1px 0;cursor:pointer">'+
+      '<input type="checkbox" class="mpce-cb" value="'+ce.id+'" '+(selCE.has(ce.id)?'checked':'')+'>'+
+      '<span style="font-weight:700;color:var(--azul-m)">'+ce.codigo+'</span> '+ce.desc+
+      '</label>').join('')+
+    '</div></div>':'';
+  d.innerHTML='<div style="display:flex;gap:5px;align-items:flex-end;flex-wrap:wrap">'+
+    '<div class="campo" style="flex:2;min-width:90px;margin:0"><label class="mpl">Aptdo. '+i+'</label>'+
+    '<input type="text" class="mpn" data-auto="'+(auto?'1':'0')+'" oninput="this.dataset.auto=\'0\'" placeholder="Ej: Operaciones" value="'+mpEsc(nombreDef)+'"></div>'+
+    '<div class="campo" style="min-width:65px;margin:0"><label>Pts máx.</label>'+
+    '<input type="number" class="mpm" min="0" step=".5" value="'+(m||10)+'" style="width:65px"></div>'+
+    '<div class="campo" style="flex:2;min-width:80px;margin:0"><label>Criterio libre</label>'+
+    '<input type="text" class="mpc" placeholder="Ej: MAT.CE.1" value="'+mpEsc(c||'')+'"></div>'+
+    '<button type="button" title="Quitar apartado" style="background:none;border:1px solid var(--rojo);color:var(--rojo);border-radius:4px;padding:3px 7px;cursor:pointer;font-size:.75rem;align-self:flex-end;margin-bottom:12px" onclick="mpQuitar(this)">✕</button>'+
+    '</div>'+ceHtml;
+  l.appendChild(d);
+  mpRenumerar();
+}
+function mpQuitar(btn){
+  const row=btn.closest('.mprow');   // el contenedor completo del apartado, no solo su primera fila
+  if(row)row.remove();
+  mpRenumerar();
+}
+function mpRenumerar(){
+  document.querySelectorAll('#mp-lista > .mprow').forEach((row,idx)=>{
+    const lbl=row.querySelector('.mpl');if(lbl)lbl.textContent='Aptdo. '+(idx+1);
+    const inp=row.querySelector('.mpn');
+    if(inp&&inp.dataset.auto==='1')inp.value=String(idx+1);   // los nombres escritos a mano no se tocan
+  });
+}
+function guardarPrueba(){
+  const g=GA();if(!g)return;
+  const uid=document.getElementById('mp-uid').value;
+  const pid=document.getElementById('mp-pid').value;
+  const nombre=document.getElementById('mp-nombre').value.trim();
+  if(!nombre){alert('Nombre obligatorio.');return;}
+  const pesoVal=document.getElementById('mp-peso').value;
+  if(pesoVal===''||pesoVal===null){alert('Debes indicar el peso (%) de esta prueba dentro de la unidad.');return;}
+  const peso=parseFloat(pesoVal)||0;
+  const tipo=document.getElementById('mp-tipo').value;
+  const fecha=document.getElementById('mp-fecha').value||'';
+  // CE a nivel de prueba
+  const ce=getCESeleccionados('mp-ce-sel');
+  // Preguntas con CE por apartado
+  const preguntas=[];
+  const origMap=[];   // posición nueva → posición que tenía en la prueba guardada ('' = apartado nuevo)
+  document.querySelectorAll('#mp-lista > .mprow').forEach(row=>{
+    origMap.push(row.dataset.orig);
+    const ceLista=Array.from(row.querySelectorAll('.mpce-cb:checked')).map(cb=>cb.value);
+    preguntas.push({
+      nombre:row.querySelector('.mpn').value.trim()||'Apartado',
+      max:parseFloat(row.querySelector('.mpm').value)||10,
+      criterio:row.querySelector('.mpc').value.trim(),
+      ceLista
+    });
+  });
+  if(!preguntas.length){alert('Añade al menos un apartado.');return;}
+  const u=(g.unidades||[]).find(x=>x.id===uid);if(!u)return;
+  if(!u.pruebas)u.pruebas=[];
+  if(pid){
+    const pi=u.pruebas.findIndex(x=>x.id===pid);
+    if(pi>=0)u.pruebas[pi]={...u.pruebas[pi],nombre,peso,tipo,preguntas,ce,fecha};
+    // Las notas se guardan por posición de apartado: si se han quitado apartados, cada nota sigue a su apartado
+    const np=(g.notasPruebas||{})[pid];
+    if(np){
+      Object.keys(np).forEach(ai=>{
+        const viejo=np[ai]||{},nuevo={};
+        if(viejo._recup!==undefined)nuevo._recup=viejo._recup;
+        origMap.forEach((o,ni)=>{if(o!==''&&viejo[o]!==undefined)nuevo[ni]=viejo[o];});
+        np[ai]=nuevo;
+      });
+    }
+  }
+  else u.pruebas.push({id:''+Date.now(),nombre,peso,tipo,preguntas,ce,fecha});
+  save();cerrarModal('m-prueba');renderExamenes();
+}
+function eliminarPrueba(uid,pid){
+  const g=GA();if(!g)return;
+  const u=(g.unidades||[]).find(x=>x.id===uid);
+  const p=(u?.pruebas||[]).find(x=>x.id===pid);
+  if(!confirm('¿Eliminar "'+p?.nombre+'"?'))return;
+  u.pruebas=u.pruebas.filter(x=>x.id!==pid);
+  if(g.notasPruebas)delete g.notasPruebas[pid];
+  save();renderExamenes();
+}
+
+function calcNotaPrueba(g,pruebaId,preguntas,ai){
+  const notas=(g.notasPruebas||{})[pruebaId]?.[ai]||{};
+  const recup=notas._recup;
+  let sumaO=0,sumaM=0;
+  preguntas.forEach((p,pi)=>{const v=notas[pi];if(v!==undefined&&v!==''){sumaO+=parseFloat(v)||0;}sumaM+=p.max;});
+  const nota10=sumaM>0?(sumaO/sumaM*10):null;
+  return(recup!==undefined&&recup!=='')?Math.max(nota10||0,parseFloat(recup)||0):nota10;
+}
+function calcNotaUnidad(g,u,ai){
+  if(!u.pruebas||!u.pruebas.length)return null;
+  let nota=null,pesosUsados=0;
+  u.pruebas.forEach(p=>{
+    const n=calcNotaPrueba(g,p.id,p.preguntas,ai);
+    if(n!==null){nota=(nota||0)+n*(p.peso/100);pesosUsados+=p.peso;}
+  });
+  if(nota!==null&&pesosUsados>0&&pesosUsados!==100)nota=nota*(100/pesosUsados);
+  return nota;
+}
+
+function renderExamenes(){
+  const g=GA();if(!g)return;
+  const ev=parseInt(document.getElementById('evalSel').value);
+  const unidades=(g.unidades||[]).filter(u=>u.eval===ev);
+  const tc=document.getElementById('utabs');
+  if(!unidades.length){
+    tc.innerHTML='';
+    document.getElementById('panel-unidad').innerHTML='<div class="vacio"><div class="ic">📝</div><p>Sin unidades en esta evaluación.<br>Pulsa "+ Nueva unidad".</p></div>';
+    return;
+  }
+  if(!uActual||!unidades.find(u=>u.id===uActual))uActual=unidades[0].id;
+  tc.innerHTML=unidades.map(u=>
+    '<span style="display:inline-flex;gap:2px;align-items:center;margin-bottom:4px">'+
+    '<button class="utab '+(u.id===uActual?'activo':'')+'" onclick="selU(\''+u.id+'\')">'+u.nombre+'</button>'+
+    '<button style="background:none;border:none;cursor:pointer;color:var(--gris);font-size:.72rem;padding:2px 3px" onclick="abrirMUnidad(\''+u.id+'\')" title="Editar">✏️</button>'+
+    '<button style="background:none;border:none;cursor:pointer;color:var(--rojo);font-size:.72rem;padding:2px 3px" onclick="eliminarUnidad(\''+u.id+'\')" title="Eliminar">✕</button></span>'
+  ).join('');
+
+  const u=unidades.find(x=>x.id===uActual);if(!u)return;
+  const NP=g.notasPruebas||{};   // solo lectura: no se crean entradas vacías al pintar
+
+  let html='<div style="margin-top:10px">';
+  html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'+
+    '<span style="font-size:.9rem;font-weight:600;color:var(--azul)">'+u.nombre+'</span>'+
+    '<button class="btn bp sm" onclick="abrirMPrueba(\''+u.id+'\')">+ Nueva prueba</button></div>';
+
+  // Aviso ponderación
+  if(u.pruebas&&u.pruebas.length){
+    const sumaPesos=u.pruebas.reduce((s,p)=>s+p.peso,0);
+    if(Math.abs(sumaPesos-100)>0.5){
+      html+='<div class="aviso-pct '+(sumaPesos>100?'aviso-err':'aviso-warn')+'" style="margin-bottom:10px">'+
+        '⚠️ Los pesos de las pruebas suman '+sumaPesos+'% (no es 100%). La nota se calculará proporcionalmente.</div>';
+    }
+  }
+
+  if(!u.pruebas||!u.pruebas.length){
+    html+='<div class="vacio" style="padding:16px"><p>Sin pruebas. Añade la primera.</p></div>';
+  } else if(!g.alumnos.length){
+    html+='<p style="color:var(--gris);font-size:.85rem">Añade alumnos en Configuración.</p>';
+  } else {
+    u.pruebas.forEach(prueba=>{
+      html+='<div class="card" style="margin-bottom:10px;border-left:4px solid var(--azul-m)">'+
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'+
+        '<span style="font-weight:600;color:var(--azul);flex:1">'+prueba.nombre+
+        ' <span style="font-weight:400;font-size:.75rem;color:var(--gris)">'+prueba.tipo+' · peso '+prueba.peso+'%'+(prueba.fecha?' · 📅 '+fmtFechaCorta(prueba.fecha):' · <span style="color:var(--naranja)">sin fecha</span>')+'</span></span>'+
+        '<button class="btn bs xs" onclick="abrirMPrueba(\''+u.id+'\',\''+prueba.id+'\')">✏️</button>'+
+        '<button class="btn bd xs" onclick="eliminarPrueba(\''+u.id+'\',\''+prueba.id+'\')">✕</button></div>'+
+        '<div class="tw"><table><tr><th class="tl">Alumno</th>';
+      prueba.preguntas.forEach(p=>{
+        html+='<th>'+p.nombre+(p.criterio?'<br><span style="font-weight:400;font-size:.68rem;color:var(--azul-m)">'+p.criterio+'</span>':'')+
+          '<br><span style="font-weight:400;font-size:.68rem">(/'+p.max+')</span></th>';
+      });
+      html+='<th class="col-sep">Nota /10</th><th>Recup.</th><th>Final</th></tr>';
+
+      g.alumnos.forEach((a,ai)=>{
+        const notas=(NP[prueba.id]||{})[ai]||{};
+        const recup=notas._recup;
+        let sumaO=0,sumaM=0;
+        prueba.preguntas.forEach((p,pi)=>{const v=notas[pi];if(v!==undefined&&v!==''){sumaO+=parseFloat(v)||0;}sumaM+=p.max;});
+        const nota10=sumaM>0?(sumaO/sumaM*10):null;
+        const notaF=(recup!==undefined&&recup!=='')?Math.max(nota10||0,parseFloat(recup)||0):nota10;
+        const col=n=>{if(n===null||n===undefined)return '';if(n>=9)return 'color:var(--azul);font-weight:700';if(n>=7)return 'color:var(--verde);font-weight:600';if(n>=5)return 'color:var(--naranja)';return 'color:var(--rojo)';};
+        const fmt=n=>(n!==null&&n!==undefined)?n.toFixed(2):'—';
+        html+='<tr><td class="tl">'+a.nombre+chips(a)+'</td>';
+        prueba.preguntas.forEach((p,pi)=>{
+          const v=notas[pi]!==undefined?notas[pi]:'';
+          html+='<td><input type="number" min="0" max="'+p.max+'" step=".5" value="'+v+'" '+
+            'oninput="setNota(\''+prueba.id+'\','+ai+','+pi+',this.value,\''+u.id+'\')" '+
+            'style="width:'+Math.max(44,String(p.max).length*10+26)+'px"></td>';
+        });
+        html+='<td class="col-sep" id="n10_'+prueba.id+'_'+ai+'" style="'+col(nota10)+'">'+fmt(nota10)+'</td>'+
+          '<td><input type="number" min="0" max="10" step=".1" value="'+(recup||'')+'" '+
+          'oninput="setRecup(\''+prueba.id+'\','+ai+',this.value,\''+u.id+'\')" style="width:50px"></td>'+
+          '<td id="nF_'+prueba.id+'_'+ai+'" style="'+col(notaF)+';font-weight:700">'+fmt(notaF)+'</td></tr>';
+      });
+      html+='</table></div></div>';
+    });
+
+    // Resumen unidad
+    html+='<div style="background:var(--azul-c);border-radius:6px;padding:10px;margin-top:4px">'+
+      '<strong style="font-size:.85rem;color:var(--azul)">Nota de la unidad</strong>'+
+      '<div class="tw" style="margin-top:8px"><table><tr><th class="tl">Alumno</th>';
+    u.pruebas.forEach(p=>{html+='<th style="font-size:.72rem">'+p.nombre+'<br>('+p.peso+'%'+(p.fecha?' · '+fmtFechaCorta(p.fecha):'')+')</th>';});
+    html+='<th>Nota unidad</th></tr>';
+    g.alumnos.forEach((a,ai)=>{
+      const col=n=>{if(!n&&n!==0)return '';if(n>=9)return 'color:var(--azul);font-weight:700';if(n>=7)return 'color:var(--verde);font-weight:600';if(n>=5)return 'color:var(--naranja)';return 'color:var(--rojo)';};
+      const nu=calcNotaUnidad(g,u,ai);
+      html+='<tr><td class="tl">'+a.nombre+'</td>';
+      u.pruebas.forEach(p=>{
+        const n=calcNotaPrueba(g,p.id,p.preguntas,ai);
+        html+='<td>'+(n!==null?n.toFixed(2):'—')+'</td>';
+      });
+      html+='<td id="nu_'+u.id+'_'+ai+'" style="'+col(nu)+';font-weight:700">'+(nu!==null?nu.toFixed(2):'—')+'</td></tr>';
+    });
+    html+='</table></div></div>';
+  }
+  html+='</div>';
+  document.getElementById('panel-unidad').innerHTML=html;
+}
+
+function selU(id){uActual=id;renderExamenes();}
+
+function setNota(pid,ai,pi,val,uid){
+  const g=GA();if(!g)return;
+  if(!g.notasPruebas)g.notasPruebas={};
+  if(!g.notasPruebas[pid])g.notasPruebas[pid]={};
+  if(!g.notasPruebas[pid][ai])g.notasPruebas[pid][ai]={};
+  g.notasPruebas[pid][ai][pi]=val;
+  save();
+  // Actualizar nota en tiempo real sin re-render completo
+  actualizarNotasInline(pid,ai,uid);
+}
+function setRecup(pid,ai,val,uid){
+  const g=GA();if(!g)return;
+  if(!g.notasPruebas)g.notasPruebas={};
+  if(!g.notasPruebas[pid])g.notasPruebas[pid]={};
+  if(!g.notasPruebas[pid][ai])g.notasPruebas[pid][ai]={};
+  g.notasPruebas[pid][ai]._recup=val;
+  save();
+  actualizarNotasInline(pid,ai,uid);
+}
+function actualizarNotasInline(pid,ai,uid){
+  const g=GA();if(!g)return;
+  const u=(g.unidades||[]).find(x=>x.id===uid);
+  const prueba=u?.pruebas?.find(x=>x.id===pid);
+  if(!prueba)return;
+  const notas=((g.notasPruebas||{})[pid]||{})[ai]||{};
+  const recup=notas._recup;
+  let sumaO=0,sumaM=0;
+  prueba.preguntas.forEach((p,pi)=>{const v=notas[pi];if(v!==undefined&&v!==''){sumaO+=parseFloat(v)||0;}sumaM+=p.max;});
+  const nota10=sumaM>0?(sumaO/sumaM*10):null;
+  const notaF=(recup!==undefined&&recup!=='')?Math.max(nota10||0,parseFloat(recup)||0):nota10;
+  const col=n=>{if(n===null||n===undefined)return '';if(n>=9)return 'color:var(--azul);font-weight:700';if(n>=7)return 'color:var(--verde);font-weight:600';if(n>=5)return 'color:var(--naranja)';return 'color:var(--rojo)';};
+  const fmt=n=>(n!==null&&n!==undefined)?n.toFixed(2):'—';
+  const el10=document.getElementById('n10_'+pid+'_'+ai);
+  const elF=document.getElementById('nF_'+pid+'_'+ai);
+  if(el10){el10.textContent=fmt(nota10);el10.style.cssText=col(nota10);}
+  if(elF){elF.textContent=fmt(notaF);elF.style.cssText=col(notaF)+';font-weight:700';}
+  // Actualizar nota de unidad
+  const nu=calcNotaUnidad(g,u,ai);
+  const elU=document.getElementById('nu_'+uid+'_'+ai);
+  if(elU){elU.textContent=nu!==null?nu.toFixed(2):'—';elU.style.cssText=col(nu)+';font-weight:700';}
+}
+
+// ══════════════════════════ ACTITUD ══════════════════════════
+function renderActitud(){
+  const g=GA();if(!g)return;
+  const el=document.getElementById('fActitud');if(!el.value)el.value=hoy();
+  const f=el.value;
+  const dA=(g.actitud&&g.actitud[f])||{};   // solo lectura
+  if(!g.alumnos.length){document.getElementById('lista-actitud').innerHTML='<p style="color:var(--gris);font-size:.85rem">Añade alumnos en Configuración.</p>';return;}
+  document.getElementById('lista-actitud').innerHTML=g.alumnos.map((a,i)=>{
+    const pts=parseInt(dA[i]||0);
+    const cls=pts>0?'pos':pts<0?'neg':'';
+    return '<div class="actf"><span class="anum">'+(i+1)+'</span>'+
+      '<span class="actn">'+a.nombre+chips(a)+'</span>'+
+      '<button class="actb actmen" onclick="setAct(\''+f+'\','+i+',-1)">−</button>'+
+      '<span class="actt '+cls+'">'+(pts>0?'+'+pts:pts)+'</span>'+
+      '<button class="actb actmas" onclick="setAct(\''+f+'\','+i+',1)">+</button></div>';
+  }).join('');
+  renderResAct();
+}
+function setAct(f,i,d){
+  const g=GA();if(!g)return;
+  if(!g.actitud)g.actitud={};
+  if(!g.actitud[f])g.actitud[f]={};
+  g.actitud[f][i]=(parseInt(g.actitud[f][i]||0))+d;
+  save();renderActitud();
+}
+function renderResAct(){
+  const g=GA();if(!g)return;
+  const cont=document.getElementById('res-actitud');
+  if(!g.alumnos.length){cont.innerHTML='';return;}
+  const {puntos,notas}=calcNotaActitudRelativa(g,null);
+  const maxP=Math.max(...puntos,0),minP=Math.min(...puntos,0);
+  cont.innerHTML='<div class="tw"><table><tr>'+
+    '<th class="tl">Alumno</th><th>Puntos acum.</th><th>Nota actitud</th><th>Referencia</th></tr>'+
+    g.alumnos.map((a,i)=>{
+      const p=puntos[i];const n=notas[i];
+      const cp=p>0?'style="color:var(--verde);font-weight:700"':p<0?'style="color:var(--rojo);font-weight:700"':'';
+      const cn=n>=7?'color:var(--verde)':n>=5?'color:var(--naranja)':'color:var(--rojo)';
+      const esMax=p===maxP&&maxP>0?'🏆 max':p===minP&&minP<0?'⚠️ min':'';
+      return '<tr><td class="tl">'+a.nombre+'</td>'+
+        '<td '+cp+'>'+(p>0?'+'+p:p)+'</td>'+
+        '<td style="font-weight:700;'+cn+'">'+n.toFixed(1)+'</td>'+
+        '<td style="font-size:.75rem;color:var(--gris)">'+esMax+'</td></tr>';
+    }).join('')+'</table></div>'+
+    '<p style="color:var(--gris);font-size:.75rem;margin-top:6px">'+
+    'Escala relativa: 0 pts → 5 · máx. positivos → 10 · máx. negativos → 0. '+
+    'Todos parten de 10 puntos base. Rango actual: '+minP+' a +'+maxP+'</p>';
+}
+
+// ══════════════════════════ FECHAS DE EVALUACIÓN ══════════════════════════
+// Estructura en E.fechasEval = {1:{ini:'',fin:''},2:{...},3:{...}}
+// Cada grupo puede tener g.fechasEval con la misma estructura (sobreescribe)
+
+function fechasEvalDef(){return{1:{ini:'',fin:''},2:{ini:'',fin:''},3:{ini:'',fin:''}};}
+
+function getFechasEval(g){
+  // Devuelve las fechas efectivas para el grupo: las propias si existen, si no las globales
+  const glob=E.fechasEval||fechasEvalDef();
+  const prop=g?.fechasEval||{};
+  const res={};
+  [1,2,3].forEach(e=>{
+    res[e]={
+      ini: prop[e]?.ini || glob[e]?.ini || '',
+      fin: prop[e]?.fin || glob[e]?.fin || '',
+    };
+  });
+  return res;
+}
+
+function fechaEnEval(f, ev, fEval){
+  // f = 'YYYY-MM-DD', ev = 1|2|3
+  const {ini,fin}=fEval[ev]||{};
+  if(!ini&&!fin)return true; // sin fechas configuradas → incluir todo
+  if(ini&&f<ini)return false;
+  if(fin&&f>fin)return false;
+  return true;
+}
+
+function renderCfgFechas(){
+  const g=GA();
+  const glob=E.fechasEval||fechasEvalDef();
+  const prop=g?.fechasEval||{};
+  const nombres=['','1ª Evaluación','2ª Evaluación','3ª Evaluación'];
+
+  // Fechas globales
+  document.getElementById('cfg-fechas-eval').innerHTML=[1,2,3].map(e=>
+    '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:nowrap">'+
+    '<span style="min-width:110px;font-size:.82rem;font-weight:600;color:var(--azul)">'+nombres[e]+'</span>'+
+    '<input type="date" id="gfe-ini-'+e+'" value="'+(glob[e]?.ini||'')+'" style="border:1px solid var(--borde);border-radius:6px;padding:5px 8px;font-size:.82rem;flex:1">'+
+    '<span style="color:var(--gris);font-size:.78rem;white-space:nowrap">→</span>'+
+    '<input type="date" id="gfe-fin-'+e+'" value="'+(glob[e]?.fin||'')+'" style="border:1px solid var(--borde);border-radius:6px;padding:5px 8px;font-size:.82rem;flex:1">'+
+    '</div>'
+  ).join('');
+
+  // Fechas del grupo
+  document.getElementById('cfg-fechas-grupo-lbl').textContent=g?'('+g.nombre+')':'(sin grupo seleccionado)';
+  document.getElementById('cfg-fechas-grupo').innerHTML=g?[1,2,3].map(e=>
+    '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:nowrap">'+
+    '<span style="min-width:110px;font-size:.82rem;font-weight:600;color:var(--azul)">'+nombres[e]+'</span>'+
+    '<input type="date" id="lfe-ini-'+e+'" value="'+(prop[e]?.ini||'')+'" style="border:1px solid var(--borde);border-radius:6px;padding:5px 8px;font-size:.82rem;flex:1">'+
+    '<span style="color:var(--gris);font-size:.78rem;white-space:nowrap">→</span>'+
+    '<input type="date" id="lfe-fin-'+e+'" value="'+(prop[e]?.fin||'')+'" style="border:1px solid var(--borde);border-radius:6px;padding:5px 8px;font-size:.82rem;flex:1">'+
+    '</div>'
+  ).join(''):'<p style="color:var(--gris);font-size:.82rem">Selecciona un grupo primero.</p>';
+}
+
+function guardarFechasEval(){
+  if(!E.fechasEval)E.fechasEval=fechasEvalDef();
+  [1,2,3].forEach(e=>{
+    E.fechasEval[e]={
+      ini:document.getElementById('gfe-ini-'+e)?.value||'',
+      fin:document.getElementById('gfe-fin-'+e)?.value||''
+    };
+  });
+  save();alert('Fechas globales guardadas.');
+}
+function guardarFechasGrupo(){
+  const g=GA();if(!g){alert('Selecciona un grupo.');return;}
+  if(!g.fechasEval)g.fechasEval=fechasEvalDef();
+  [1,2,3].forEach(e=>{
+    g.fechasEval[e]={
+      ini:document.getElementById('lfe-ini-'+e)?.value||'',
+      fin:document.getElementById('lfe-fin-'+e)?.value||''
+    };
+  });
+  save();alert('Fechas del grupo guardadas.');
+}
+
+// ══════════════════════════ NOTAS FINALES ══════════════════════════
+function calcNotaTareasEv(g,ai,evF){
+  const comp=g.config.componentes;
+  const pctEnt=(comp.tareas?.pctEnt??50)/100;
+  const pctCal=(comp.tareas?.pctCal??50)/100;
+  const {nEnt,nCal}=calcNotasTareasDetalle(g,ai,evF);
+  // Siempre ponderamos; si no hay dato ese sub-componente cuenta como 0
+  return(nEnt??0)*pctEnt+(nCal??0)*pctCal;
+}
+
+function tieneDatosTareas(g,ai,evF){
+  // true si hay AL MENOS un registro de entrega o calidad
+  const fEval=getFechasEval(g);
+  const fechas=Object.keys(g.tareas||{}).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)&&(evF?fechaEnEval(f,evF,fEval):true));
+  return fechas.some(f=>{
+    const ve=g.tareas[f][ai];
+    const vq=g.tareas[f][ai+'_q'];
+    return(ve!==undefined&&ve!==''&&ve!=='F')||(vq!==undefined&&vq!=='');
+  });
+}
+
+function calcNotasTareasDetalle(g,ai,evF){
+  // Devuelve {nEnt, nCal} por separado
+  // Calidad = ejercicios bien / ejercicios evaluados (sumando todos los días con dato)
+  const fEval=getFechasEval(g);
+  const fechas=Object.keys(g.tareas||{}).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)&&(evF?fechaEnEval(f,evF,fEval):true));
+  let sumaEnt=0,diasEnt=0,sumaCal=0,totalCal=0;
+  fechas.forEach(f=>{
+    const d=g.tareas[f]||{};
+    const ve=d[ai];
+    const vq=d[ai+'_q'];
+    if(ve!==undefined&&ve!==''){if(ve!=='F'){diasEnt++;sumaEnt+=parseFloat(ve==='M'?0:ve)||0;}}
+    if(vq!==undefined&&vq!==''){
+      const t=totQTarea(d);
+      if(t>0){totalCal+=t;sumaCal+=Math.min(parseFloat(vq)||0,t);}
+    }
+  });
+  return{
+    nEnt:diasEnt>0?(sumaEnt/(diasEnt*2)*10):null,
+    nCal:totalCal>0?(sumaCal/totalCal*10):null
+  };
+}
+
+function calcNotaClaseEv(g,ai,evF){
+  const comp=g.config.componentes;
+  const pctEnt=(comp.clase?.pctEnt??50)/100;
+  const pctCal=(comp.clase?.pctCal??50)/100;
+  const {nEnt,nCal}=calcNotasClaseDetalle(g,ai,evF);
+  return(nEnt??0)*pctEnt+(nCal??0)*pctCal;
+}
+
+function tieneDatosClase(g,ai,evF){
+  const fEval=getFechasEval(g);
+  const fechas=Object.keys(g.clase||{}).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)&&(evF?fechaEnEval(f,evF,fEval):true));
+  return fechas.some(f=>{
+    const d=g.clase[f]||{};
+    return(d.actividades||[]).some(ac=>{
+      const ve=d[ai+'_'+ac.id];
+      const vq=d[ai+'_q_'+ac.id];
+      return(ve!==undefined&&ve!==''&&ve!=='F')||(vq!==undefined&&vq!=='');
+    });
+  });
+}
+
+function calcNotasClaseDetalle(g,ai,evF){
+  const fEval=getFechasEval(g);
+  const fechas=Object.keys(g.clase||{}).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)&&(evF?fechaEnEval(f,evF,fEval):true));
+  let sumaEnt=0,totalEnt=0,sumaCal=0,totalCal=0;
+  fechas.forEach(f=>{
+    const d=g.clase[f]||{};
+    (d.actividades||[]).forEach(ac=>{
+      const ve=d[ai+'_'+ac.id];
+      const vq=d[ai+'_q_'+ac.id];
+      if(ve!==undefined&&ve!==''){if(ve!=='F'){totalEnt+=2;sumaEnt+=parseFloat(ve)||0;}}
+      if(vq!==undefined&&vq!==''){
+        const t=totQAct(ac);
+        if(t>0){totalCal+=t;sumaCal+=Math.min(parseFloat(vq)||0,t);}
+      }
+    });
+  });
+  return{
+    nEnt:totalEnt>0?(sumaEnt/totalEnt*10):null,
+    nCal:totalCal>0?(sumaCal/totalCal*10):null
+  };
+}
+
+function calcNotaActEv(g,ai,evF){
+  const fEval=getFechasEval(g);
+  let s=0;
+  Object.entries(g.actitud||{}).forEach(([f,d])=>{
+    if(evF&&!fechaEnEval(f,evF,fEval))return;
+    s+=parseInt(d[ai]||0);
+  });
+  return s; // devuelve puntos brutos; la escala se calcula en contexto del grupo
+}
+
+function calcNotaActitudRelativa(g,evF){
+  // Devuelve {puntos:[...], notas:[...]} con escala relativa
+  const puntos=g.alumnos.map((_,ai)=>calcNotaActEv(g,ai,evF));
+  const maxP=Math.max(...puntos,0);
+  const minP=Math.min(...puntos,0);
+  const notas=puntos.map(p=>{
+    if(maxP===minP)return 5; // todos igual → 5
+    if(p===0)return 5;
+    if(p>0)return maxP>0?5+p/maxP*5:5;
+    return minP<0?5+p/minP*(-5):5;
+  }).map(n=>Math.min(10,Math.max(0,n)));
+  return{puntos,notas};
+}
+
+function calcNota(g,ai,evF){
+  // Si hay nota manual, la devuelve directamente
+  const claveM=evF?'eval'+evF:'final';
+  const manual=(g.notaManual||{})[ai]?.[claveM];
+  if(manual!==undefined&&manual!=='')return parseFloat(manual);
+
+  const unidades=evF?(g.unidades||[]).filter(u=>u.eval===evF):(g.unidades||[]);
+  const notasU=unidades.map(u=>calcNotaUnidad(g,u,ai)).filter(n=>n!==null);
+  const mediaEx=notasU.length?notasU.reduce((s,n)=>s+n,0)/notasU.length:null;
+  const notaT=calcNotaTareasEv(g,ai,evF);   // siempre devuelve número (0 si sin datos y activo)
+  const notaC=calcNotaClaseEv(g,ai,evF);
+  const {notas:notasAct}=calcNotaActitudRelativa(g,evF);
+  const notaAct=notasAct[ai];
+  const comp=g.config.componentes;
+  let nota=0,pct=0;
+  // Todos los componentes activos siempre suman, aunque sea 0
+  if(comp.examenes?.activo){nota+=(mediaEx??0)*(comp.examenes.pct/100);pct+=comp.examenes.pct;}
+  if(comp.tareas?.activo){nota+=notaT*(comp.tareas.pct/100);pct+=comp.tareas.pct;}
+  if(comp.clase?.activo){nota+=notaC*(comp.clase.pct/100);pct+=comp.clase.pct;}
+  if(comp.actitud?.activo){nota+=notaAct*(comp.actitud.pct/100);pct+=comp.actitud.pct;}
+  if(pct===0)return null;
+  if(pct!==100)nota=nota*(100/pct);
+  return nota;
+}
+
+function getNotaManual(g,ai,claveM){
+  const v=(g.notaManual||{})[ai]?.[claveM];
+  return(v!==undefined&&v!=='')?v:null;
+}
+function setNotaManual(ai,claveM,val){
+  const g=GA();if(!g)return;
+  if(!g.notaManual)g.notaManual={};
+  if(!g.notaManual[ai])g.notaManual[ai]={};
+  if(val===''||val===null||val===undefined){delete g.notaManual[ai][claveM];}
+  else{g.notaManual[ai][claveM]=val;}
+  save();renderNotas();
+}
+
+function n2L(n,e){
+  if(n===null||n===undefined)return '—';
+  const s=e||{SF:5,BI:6,NT:7,SB:9};
+  if(n<s.SF)return 'IN';if(n<s.BI)return 'SF';if(n<s.NT)return 'BI';if(n<s.SB)return 'NT';return 'SB';
+}
+
+function renderNotas(){
+  const g=GA();if(!g)return;
+  const evV=parseInt(document.getElementById('evalNotasSel').value);
+  const evF=evV===0?null:evV;
+  if(!g.alumnos.length){document.getElementById('tabla-notas').innerHTML='<p style="color:var(--gris)">Sin alumnos.</p>';return;}
+  const esc=g.config.escala;
+  const comp=g.config.componentes;
+  const fmt=x=>x!==null&&x!==undefined?x.toFixed(2):'—';
+  const fmt1=x=>x!==null&&x!==undefined?x.toFixed(1):'—';
+  const col=n=>{if(n===null||n===undefined)return '';if(n>=9)return 'color:var(--azul);font-weight:700';if(n>=7)return 'color:var(--verde);font-weight:600';if(n>=5)return 'color:var(--naranja)';return 'color:var(--rojo)';};
+
+  if(evF){
+    const unidades=(g.unidades||[]).filter(u=>u.eval===evF);
+    const pctEnt_T=comp.tareas?.pctEnt??50;
+    const pctCal_T=comp.tareas?.pctCal??50;
+    const pctEnt_C=comp.clase?.pctEnt??50;
+    const pctCal_C=comp.clase?.pctCal??50;
+
+    let html='<div class="tw"><table><tr><th class="tl">Alumno</th>';
+    unidades.forEach(u=>{ html+='<th class="th-small" title="'+u.nombre+'">'+(u.corto||u.nombre)+'</th>'; });
+    if(comp.examenes?.activo) html+='<th class="th-small col-sep">Exámen<br>('+comp.examenes.pct+'%)</th>';
+    if(comp.tareas?.activo){
+      html+='<th class="th-small col-sep">Entrega<br>('+pctEnt_T+'%)</th>';
+      html+='<th class="th-small">Calidad<br>('+pctCal_T+'%)</th>';
+      html+='<th class="th-small">→ Tareas<br>('+comp.tareas.pct+'%)</th>';
+    }
+    if(comp.clase?.activo){
+      html+='<th class="th-small col-sep">Entrega<br>('+pctEnt_C+'%)</th>';
+      html+='<th class="th-small">Calidad<br>('+pctCal_C+'%)</th>';
+      html+='<th class="th-small">→ Clase<br>('+comp.clase.pct+'%)</th>';
+    }
+    if(comp.actitud?.activo) html+='<th class="th-small col-sep">Actitud<br>('+comp.actitud.pct+'%)</th>';
+    html+='<th class="col-sep" style="min-width:80px">Nota<br>calculada</th>';
+    html+='<th style="min-width:80px">Nota<br>✏️ manual</th>';
+    html+='<th>Calific.</th></tr>';
+
+    const {notas:notasActRel}=calcNotaActitudRelativa(g,evF);
+    g.alumnos.forEach((a,ai)=>{
+      const notasU=unidades.map(u=>calcNotaUnidad(g,u,ai));
+      const mediaEx=notasU.filter(n=>n!==null).length?notasU.filter(n=>n!==null).reduce((s,n)=>s+n,0)/notasU.filter(n=>n!==null).length:null;
+      const {nEnt:nEntT,nCal:nCalT}=calcNotasTareasDetalle(g,ai,evF);
+      const {nEnt:nEntC,nCal:nCalC}=calcNotasClaseDetalle(g,ai,evF);
+      const nT=comp.tareas?.activo?calcNotaTareasEv(g,ai,evF):null;
+      const nC=comp.clase?.activo?calcNotaClaseEv(g,ai,evF):null;
+      const nA=comp.actitud?.activo?notasActRel[ai]:null;
+      const sinT=comp.tareas?.activo&&!tieneDatosTareas(g,ai,evF);
+      const sinC=comp.clase?.activo&&!tieneDatosClase(g,ai,evF);
+      const sinEx=comp.examenes?.activo&&mediaEx===null;
+      // Nota calculada (sin override)
+      let notaCalc=0,pctSum=0;
+      if(comp.examenes?.activo){notaCalc+=(mediaEx??0)*(comp.examenes.pct/100);pctSum+=comp.examenes.pct;}
+      if(comp.tareas?.activo){notaCalc+=nT*(comp.tareas.pct/100);pctSum+=comp.tareas.pct;}
+      if(comp.clase?.activo){notaCalc+=nC*(comp.clase.pct/100);pctSum+=comp.clase.pct;}
+      if(comp.actitud?.activo){notaCalc+=nA*(comp.actitud.pct/100);pctSum+=comp.actitud.pct;}
+      if(pctSum>0&&pctSum!==100)notaCalc=notaCalc*(100/pctSum);
+      const notaCalcFmt=pctSum>0?notaCalc:null;
+      const claveM='eval'+evF;
+      const manual=getNotaManual(g,ai,claveM);
+      const nFinal=manual!==null?parseFloat(manual):notaCalcFmt;
+      const letra=n2L(nFinal,esc);
+
+      html+='<tr><td class="tl">'+a.nombre+chips(a)+'</td>';
+      notasU.forEach(n=>{ html+='<td style="'+col(n)+'">'+(n!==null?n.toFixed(2):'—')+'</td>'; });
+      if(comp.examenes?.activo) html+='<td class="col-sep" style="'+col(mediaEx)+(sinEx?';background:#fff9c4':'')+'"'+(sinEx?' title="Sin pruebas registradas"':'')+'>'+fmt(mediaEx)+'</td>';
+      if(comp.tareas?.activo){
+        html+='<td class="col-sep" style="'+col(nEntT)+(sinT?';background:#fff9c4':'')+'">'+fmt1(nEntT)+'</td>';
+        html+='<td style="'+col(nCalT)+(sinT?';background:#fff9c4':'')+'">'+fmt1(nCalT)+'</td>';
+        html+='<td style="'+col(nT)+(sinT?';background:#fff9c4':'')+';font-weight:600">'+fmt1(nT)+(sinT?' ⚠️':'')+'</td>';
+      }
+      if(comp.clase?.activo){
+        html+='<td class="col-sep" style="'+col(nEntC)+(sinC?';background:#fff9c4':'')+'">'+fmt1(nEntC)+'</td>';
+        html+='<td style="'+col(nCalC)+(sinC?';background:#fff9c4':'')+'">'+fmt1(nCalC)+'</td>';
+        html+='<td style="'+col(nC)+(sinC?';background:#fff9c4':'')+';font-weight:600">'+fmt1(nC)+(sinC?' ⚠️':'')+'</td>';
+      }
+      if(comp.actitud?.activo) html+='<td class="col-sep" style="'+col(nA)+'">'+fmt1(nA)+'</td>';
+      html+='<td class="col-sep" style="'+col(notaCalcFmt)+';font-weight:700">'+fmt(notaCalcFmt)+'</td>';
+      html+='<td><input type="number" min="0" max="10" step=".1" value="'+(manual!==null?manual:'')+'" placeholder="auto" '+
+        'oninput="setNotaManual('+ai+',\''+claveM+'\',this.value)" '+
+        'class="nota-override" style="width:56px"></td>';
+      html+='<td><span class="nb n'+letra+'"'+(manual!==null?' title="Nota manual"':'')+'>'+(manual!==null?'✏️ ':'')+letra+'</span></td></tr>';
+    });
+    html+='</table></div>';
+    html+='<p style="color:var(--gris);font-size:.75rem;margin-top:8px">⚠️ = sin registros (cuenta como 0). ✏️ = nota manual introducida (sobreescribe el cálculo).</p>';
+    document.getElementById('tabla-notas').innerHTML=html;
+
+  } else {
+    // Vista nota final de curso
+    let html='<div class="tw"><table><tr><th class="tl">Alumno</th>'+
+      '<th>1ª Eval<br><span style="font-weight:400;font-size:.68rem">calc.</span></th>'+
+      '<th>✏️ manual</th>'+
+      '<th class="col-sep">2ª Eval<br><span style="font-weight:400;font-size:.68rem">calc.</span></th>'+
+      '<th>✏️ manual</th>'+
+      '<th class="col-sep">3ª Eval<br><span style="font-weight:400;font-size:.68rem">calc.</span></th>'+
+      '<th>✏️ manual</th>'+
+      '<th class="col-sep" style="min-width:80px">Nota final<br><span style="font-weight:400;font-size:.68rem">calc.</span></th>'+
+      '<th>✏️ manual</th>'+
+      '<th>Calific.</th></tr>';
+
+    g.alumnos.forEach((a,ai)=>{
+      const calcEvals=[1,2,3].map(e=>{
+        // calcNota sin override para mostrar columna calculada
+        const unidades=(g.unidades||[]).filter(u=>u.eval===e);
+        const notasU=unidades.map(u=>calcNotaUnidad(g,u,ai)).filter(n=>n!==null);
+        const mediaEx=notasU.length?notasU.reduce((s,n)=>s+n,0)/notasU.length:null;
+        const nT=comp.tareas?.activo?calcNotaTareasEv(g,ai,e):0;
+        const nC=comp.clase?.activo?calcNotaClaseEv(g,ai,e):0;
+        const {notas:nA_arr}=calcNotaActitudRelativa(g,e);
+        const nA=nA_arr[ai];
+        let nota=0,pct=0;
+        if(comp.examenes?.activo){nota+=(mediaEx??0)*(comp.examenes.pct/100);pct+=comp.examenes.pct;}
+        if(comp.tareas?.activo){nota+=nT*(comp.tareas.pct/100);pct+=comp.tareas.pct;}
+        if(comp.clase?.activo){nota+=nC*(comp.clase.pct/100);pct+=comp.clase.pct;}
+        if(comp.actitud?.activo){nota+=nA*(comp.actitud.pct/100);pct+=comp.actitud.pct;}
+        if(pct>0&&pct!==100)nota=nota*(100/pct);
+        return pct>0?nota:null;
+      });
+      const manuales=[1,2,3].map(e=>getNotaManual(g,ai,'eval'+e));
+      // Nota final calculada = media de las notas efectivas de cada eval (manual si la hay, calc si no)
+      const efectivas=[0,1,2].map(i=>manuales[i]!==null?parseFloat(manuales[i]):calcEvals[i]);
+      const manualFinal=getNotaManual(g,ai,'final');
+      let nFinalCalc=null;
+      const conDatos=efectivas.filter(n=>n!==null);
+      if(conDatos.length)nFinalCalc=conDatos.reduce((s,n)=>s+n,0)/conDatos.length;
+      const nFinal=manualFinal!==null?parseFloat(manualFinal):nFinalCalc;
+      const letra=n2L(nFinal,esc);
+
+      html+='<tr><td class="tl">'+a.nombre+chips(a)+'</td>';
+      [0,1,2].map(i=>{
+        const ce=calcEvals[i];const me=manuales[i];
+        html+='<td style="'+col(ce)+'">'+fmt(ce)+'</td>'+
+          '<td><input type="number" min="0" max="10" step=".1" value="'+(me!==null?me:'')+'" placeholder="auto" '+
+          'oninput="setNotaManual('+ai+',\'eval'+(i+1)+'\',this.value)" class="nota-override" style="width:56px"></td>';
+      });
+      html+='<td class="col-sep" style="'+col(nFinalCalc)+';font-weight:700">'+fmt(nFinalCalc)+'</td>'+
+        '<td><input type="number" min="0" max="10" step=".1" value="'+(manualFinal!==null?manualFinal:'')+'" placeholder="auto" '+
+        'oninput="setNotaManual('+ai+',\'final\',this.value)" class="nota-override" style="width:56px"></td>'+
+        '<td><span class="nb n'+letra+'"'+(manualFinal!==null?' title="Nota manual"':'')+'>'+(manualFinal!==null?'✏️ ':'')+letra+'</span></td></tr>';
+    });
+    html+='</table></div>';
+    html+='<p style="color:var(--gris);font-size:.75rem;margin-top:8px">El campo ✏️ manual sobreescribe la nota calculada. Déjalo vacío para usar el cálculo automático.</p>';
+    document.getElementById('tabla-notas').innerHTML=html;
+  }
+}
+
+function exportarNotas(){
+  const g=GA();if(!g)return;
+  const esc=g.config.escala;
+  let csv='Nº;Alumno;Anotaciones;1ª Eval;2ª Eval;3ª Eval;Nota Final;Calificación\n';
+  const fmt=n=>n!==null?n.toFixed(2).replace('.',','):'';
+  g.alumnos.forEach((a,ai)=>{
+    const [n1,n2,n3,nF]=[1,2,3,null].map(e=>calcNota(g,ai,e));
+    csv+=(ai+1)+';'+a.nombre+';'+(a.anotaciones||[]).join(', ')+';'+fmt(n1)+';'+fmt(n2)+';'+fmt(n3)+';'+fmt(nF)+';'+n2L(nF,esc)+'\n';
+  });
+  dl(csv,'notas_'+g.nombre.replace(/\s/g,'_')+'.csv','text/csv;charset=utf-8;');
+}
+
+// ══════════════════════════ CONFIG ══════════════════════════
+function renderConfig(){
+  const g=GA();
+  document.getElementById('cfg-grupos').innerHTML=E.grupos.length?E.grupos.map(gr=>
+    '<div class="af"><span class="anombre" style="font-weight:'+(gr.id===E.gActual?700:400)+'">'+gr.nombre+'</span>'+
+    '<span style="color:var(--gris);font-size:.75rem">'+gr.materia+' '+gr.curso+'</span>'+
+    '<button class="btn bs xs" onclick="cambiarGrupo(\''+gr.id+'\')">Sel.</button>'+
+    '<button class="btn bs xs" onclick="abrirMGrupo(\''+gr.id+'\')">✏️</button>'+
+    '<button class="btn bd xs" onclick="eliminarGrupo(\''+gr.id+'\')">✕</button></div>'
+  ).join(''):'<p style="color:var(--gris);font-size:.85rem">Sin grupos.</p>';
+  renderCfgDrive();
+  if(!g)return;
+  document.getElementById('cfg-alumnos').innerHTML=g.alumnos.length?g.alumnos.map((a,i)=>
+    '<div class="af"><span class="anum">'+(i+1)+'</span><span class="anombre">'+a.nombre+'</span><span>'+chips(a)+'</span>'+
+    '<button class="btn bs xs" onclick="abrirMAlumno('+i+')">✏️</button>'+
+    '<button class="btn bd xs" onclick="eliminarAlumno('+i+')">✕</button></div>'
+  ).join(''):'<p style="color:var(--gris);font-size:.85rem">Sin alumnos.</p>';
+  const cfg=g.config,comp=cfg.componentes;
+  // Valores por defecto en pantalla si faltan (no se modifica el dato al pintar)
+  const pe=v=>v.pctEnt??50, pc=v=>v.pctCal??50;
+  const lbl={examenes:'Exámenes / Pruebas',tareas:'Tareas diarias',clase:'Trabajo en clase',actitud:'Actitud'};
+  document.getElementById('cfg-pond').innerHTML=Object.entries(comp).map(([k,v])=>{
+    const subPeso=(k==='tareas'||k==='clase')?
+      '<div style="margin-top:4px;padding:6px 10px;background:var(--fondo);border-radius:6px;font-size:.78rem;display:'+(v.activo?'block':'none')+'" id="sub-'+k+'">'+
+      '<span style="color:var(--gris)">Desglose interno: </span>'+
+      '<label>Entrega <input type="number" id="pct-ent-'+k+'" value="'+pe(v)+'" min="0" max="100" oninput="updSubPct(\''+k+'\')" '+
+      (v.activo?'':'disabled')+' style="width:44px;padding:2px 4px;border:1px solid var(--borde);border-radius:4px;text-align:center">%</label>'+
+      ' · <label>Calidad <input type="number" id="pct-cal-'+k+'" value="'+pc(v)+'" min="0" max="100" oninput="updSubPct(\''+k+'\')" '+
+      (v.activo?'':'disabled')+' style="width:44px;padding:2px 4px;border:1px solid var(--borde);border-radius:4px;text-align:center">%</label>'+
+      ' <span id="sub-suma-'+k+'" style="margin-left:4px;font-weight:600;color:'+(pe(v)+pc(v)===100?'var(--verde)':'var(--rojo)')+'">'+
+      '('+(pe(v)+pc(v))+'%)</span></div>':'';
+    return '<div class="tog-row" style="flex-direction:column;align-items:stretch"><div style="display:flex;align-items:center;justify-content:space-between">'+
+      '<label>'+lbl[k]+'</label>'+
+      '<div style="display:flex;gap:7px;align-items:center">'+
+      '<input type="checkbox" class="tog" id="tog-'+k+'" '+(v.activo?'checked':'')+' onchange="togComp(\''+k+'\',this.checked)">'+
+      '<input type="number" id="pct-'+k+'" value="'+v.pct+'" min="0" max="100" oninput="updSumaPct()" '+
+      (v.activo?'':'disabled')+' style="width:55px;padding:4px;border:1px solid var(--borde);border-radius:4px;text-align:center">'+
+      '<span style="color:var(--gris);font-size:.82rem">%</span></div></div>'+subPeso+'</div>';
+  }).join('');
+  updSumaPct();
+  document.getElementById('esc-SF').value=cfg.escala.SF;
+  document.getElementById('esc-BI').value=cfg.escala.BI;
+  document.getElementById('esc-NT').value=cfg.escala.NT;
+  document.getElementById('esc-SB').value=cfg.escala.SB;
+  renderCfgFechas();
+  renderCfgCE();
+}
+function renderCfgDrive(){
+  const urlInput=document.getElementById('cfg-drive-url');
+  if(urlInput&&document.activeElement!==urlInput)urlInput.value=getDriveUrl();
+  const prev=document.getElementById('btn-prev-local');
+  if(prev){let hay=false;try{hay=!!localStorage.getItem(SK_PREV);}catch(e){}prev.style.display=hay?'inline-flex':'none';}
+  const dcEl=document.getElementById('drive-estado-cfg');
+  if(!dcEl)return;
+  if(!driveConfigurado()){
+    dcEl.innerHTML='⚠️ Sin URL — pega la URL de tu Apps Script y pulsa "Guardar URL"';
+    dcEl.style.color='var(--naranja)';
+  } else if(_sync.scriptAntiguo){
+    dcEl.innerHTML='⚠️ El Apps Script es la versión antigua. Sustitúyelo por el nuevo (v12) y vuelve a implementarlo. Mientras tanto los cambios se guardan solo en este dispositivo.';
+    dcEl.style.color='var(--rojo)';
+  } else {
+    dcEl.innerHTML='Estado: '+(_sync.info||'—')+' · revisión '+(REV??'—')+' · dispositivo <em>'+dispositivo()+'</em>';
+    dcEl.style.color='var(--gris)';
+  }
+}
+function togComp(k,a){
+  const g=GA();if(!g)return;
+  g.config.componentes[k].activo=a;
+  document.getElementById('pct-'+k).disabled=!a;
+  // Sub-pesos
+  const subEl=document.getElementById('sub-'+k);
+  if(subEl)subEl.style.display=a?'block':'none';
+  const eEl=document.getElementById('pct-ent-'+k);
+  const cEl=document.getElementById('pct-cal-'+k);
+  if(eEl)eEl.disabled=!a;
+  if(cEl)cEl.disabled=!a;
+  save();updSumaPct();
+}
+function updSumaPct(){
+  let s=0;
+  ['examenes','tareas','clase','actitud'].forEach(k=>{const el=document.getElementById('pct-'+k);if(el&&!el.disabled)s+=parseInt(el.value)||0;});
+  const el=document.getElementById('suma-pct-lbl');
+  if(!el)return;
+  el.textContent='Suma: '+s+'%';
+  el.className='aviso-pct '+(s===100?'aviso-ok':s>100?'aviso-err':'aviso-warn');
+}
+function updSubPct(k){
+  const e=parseInt(document.getElementById('pct-ent-'+k)?.value)||0;
+  const c=parseInt(document.getElementById('pct-cal-'+k)?.value)||0;
+  const el=document.getElementById('sub-suma-'+k);
+  if(el){el.textContent='('+(e+c)+'%)';el.style.color=e+c===100?'var(--verde)':'var(--rojo)';}
+}
+function guardarPond(){
+  const g=GA();if(!g)return;
+  // Entrega + Calidad debe sumar 100% en los componentes activos (aquí no se normaliza)
+  const nomSub={tareas:'Tareas diarias',clase:'Trabajo en clase'};
+  for(const k of ['tareas','clase']){
+    if(!g.config.componentes[k].activo)continue;
+    const e=parseInt(document.getElementById('pct-ent-'+k)?.value)||0;
+    const c=parseInt(document.getElementById('pct-cal-'+k)?.value)||0;
+    if(e+c!==100){alert('En "'+nomSub[k]+'", Entrega + Calidad suma '+(e+c)+'%. Debe sumar 100%. No se ha guardado.');return;}
+  }
+  ['examenes','tareas','clase','actitud'].forEach(k=>{
+    const el=document.getElementById('pct-'+k);
+    if(el)g.config.componentes[k].pct=parseInt(el.value)||0;
+  });
+  ['tareas','clase'].forEach(k=>{
+    const eEl=document.getElementById('pct-ent-'+k);
+    const cEl=document.getElementById('pct-cal-'+k);
+    if(eEl){const v=parseInt(eEl.value);g.config.componentes[k].pctEnt=isNaN(v)?50:v;}
+    if(cEl){const v=parseInt(cEl.value);g.config.componentes[k].pctCal=isNaN(v)?50:v;}
+  });
+  save();alert('Ponderaciones guardadas.');
+}
+function guardarEscala(){
+  const g=GA();if(!g)return;
+  g.config.escala={SF:parseFloat(document.getElementById('esc-SF').value)||5,BI:parseFloat(document.getElementById('esc-BI').value)||6,NT:parseFloat(document.getElementById('esc-NT').value)||7,SB:parseFloat(document.getElementById('esc-SB').value)||9};
+  save();
+}
+
+// ══════════════════════════ BACKUP ══════════════════════════
+function exportarDatos(){
+  const f=new Date();const ts=f.toISOString().slice(0,10)+'_'+String(f.getHours()).padStart(2,'0')+String(f.getMinutes()).padStart(2,'0');
+  dl(JSON.stringify(sinUI(E),null,2),'cuaderno_backup_'+ts+'.json','application/json');
+}
+function importarDatos(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    let d;
+    try{d=JSON.parse(e.target.result);if(!d||!Array.isArray(d.grupos))throw 0;}
+    catch{alert('Archivo no válido.');return;}
+    const resumen=d.grupos.map(g=>'· '+g.nombre+' ('+(g.alumnos||[]).length+' alumnos, '+(g.unidades||[]).length+' unidades)').join('\n');
+    if(!confirm('¿Importar este archivo?\n\n'+resumen+'\n\nSustituirá TODOS los datos actuales'+(driveConfigurado()?' (también en Drive y en los demás dispositivos).':'.')))return;
+    const gLocal=E.gActual;
+    E=sinUI(d);E.gActual=gLocal;normalizar();
+    save();renderSelGrupo();renderSec(secActual);
+    alert('Importado.'+(driveConfigurado()?' Se está subiendo a Drive; mira el indicador de arriba.':''));
+  };
+  r.readAsText(f);ev.target.value='';
+}
+function descargarLocalAnterior(){
+  let t=null;try{t=localStorage.getItem(SK_PREV);}catch(e){}
+  if(!t){alert('No hay copia local anterior en este dispositivo.');return;}
+  dl(t,'cuaderno_copia_local_anterior.json','application/json');
+}
+function guardarDriveUrl(){
+  const url = document.getElementById('cfg-drive-url')?.value?.trim()||'';
+  if(url && !url.startsWith('https://script.google.com')){
+    alert('La URL no parece válida. Debe empezar por https://script.google.com/macros/s/...');
+    return;
+  }
+  const cambia = url!==getDriveUrl();
+  setDriveUrl(url);
+  if(cambia){ BASE=null; REV=null; _sync.revSesion=false; _sync.scriptAntiguo=false; persistLocal(); }
+  renderConfig();
+  if(url) {
+    setEstadoDrive('guardando','URL guardada — conectando…');
+    sincronizar('manual');
+  } else {
+    setEstadoDrive('noconf','Drive desactivado — datos solo en este dispositivo');
+  }
+}
+
+async function probarDrive(){
+  if(!driveConfigurado()){alert('Configura primero la URL del Apps Script.');return;}
+  setEstadoDrive('guardando','Probando conexión…');
+  const dcEl=document.getElementById('drive-estado-cfg');
+  try {
+    const d = await apiGet();
+    _sync.scriptAntiguo=false;
+    const mod=d.mod?new Date(d.mod).toLocaleString('es-ES'):'—';
+    setEstadoDrive('ok','Conexión correcta · '+hora());
+    if(dcEl){dcEl.innerHTML='✅ Conexión correcta con el Apps Script v12 · revisión '+d.rev+' · último guardado: '+mod+(d.dispositivo?' ('+d.dispositivo+')':'');dcEl.style.color='var(--verde)';}
+    sincronizar('manual');
+  } catch(err){
+    if(String(err.message)==='SCRIPT_ANTIGUO'){
+      _sync.scriptAntiguo=true;
+      setEstadoDrive('error','Apps Script antiguo — actualízalo');
+      if(dcEl){dcEl.innerHTML='⚠️ La conexión funciona, pero el Apps Script es la versión <strong>antigua</strong>. Sustitúyelo por el nuevo (v12) e implementa una <em>nueva versión</em>.';dcEl.style.color='var(--rojo)';}
+      return;
+    }
+    setEstadoDrive('error','Error: '+err.message);
+    if(dcEl){
+      dcEl.innerHTML='⚠️ Error de conexión: '+err.message+
+        '<br><span style="font-size:.72rem">Comprueba que el script está desplegado con acceso "Cualquier persona".</span>';
+      dcEl.style.color='var(--rojo)';
+    }
+  }
+}
+
+function borrarTodo(){
+  if(!confirm('¿Borrar TODO?'))return;
+  if(!confirm('Confirma: se borrará todo'+(driveConfigurado()?' también en Drive y en los demás dispositivos (quedará la copia de seguridad del Apps Script).':'.')))return;
+  E={grupos:[],gActual:null};
+  save();
+  renderSelGrupo();renderConfig();visInicio();irSec('inicio');
+}
+function dl(c,n,t){const b=new Blob(['﻿'+c],{type:t});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=n;a.click();URL.revokeObjectURL(u);}
+
+// ══════════════════════════ MODALES ══════════════════════════
+function abrirModal(id){document.getElementById(id).classList.add('open');}
+function cerrarModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.mo').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+// ══════════════════════════ CRITERIOS DE EVALUACIÓN ══════════════════════════
+
+function getBancoCE(){const g=GA();return g?.bancoCE||[];}
+
+function parsearLineaCE(linea){
+  // Acepta | o tabulador como separador
+  const sep=linea.includes('\t')?'\t':'|';
+  const partes=linea.split(sep).map(s=>s.trim());
+  if(!partes[0])return null;
+  return{
+    id:'ce_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
+    codigo:partes[0],
+    desc:partes[1]||partes[0],
+    ce:partes[2]||''
+  };
+}
+
+function abrirMCE(){
+  const g=GA();if(!g){alert('Selecciona un grupo primero.');return;}
+  const banco=g.bancoCE||[];
+  // Pre-rellenar textarea con los CE actuales
+  document.getElementById('ce-txt').value=banco.map(c=>
+    [c.codigo,c.desc,c.ce].filter(Boolean).join(' | ')
+  ).join('\n');
+  document.getElementById('ce-repl').checked=true;
+  document.getElementById('ce-preview').style.display='none';
+  document.getElementById('ce-preview').innerHTML='';
+  abrirModal('m-ce');
+}
+
+function prevCE(){
+  const txt=document.getElementById('ce-txt').value.trim();
+  if(!txt){alert('Pega los CE primero.');return;}
+  const lineas=txt.split('\n').map(l=>l.trim()).filter(Boolean);
+  const items=lineas.map(parsearLineaCE).filter(Boolean);
+  const prev=document.getElementById('ce-preview');
+  prev.style.display='block';
+  prev.innerHTML='<strong style="color:var(--azul)">Vista previa ('+items.length+' CE):</strong><br>'+
+    items.map(c=>'<div style="padding:2px 0;border-bottom:1px solid var(--gris-c)">'+
+      '<span style="font-weight:700;color:var(--azul-m);margin-right:6px">'+c.codigo+'</span>'+
+      c.desc+(c.ce?'<span style="color:var(--gris);margin-left:6px;font-size:.75rem">['+c.ce+']</span>':'')+
+      '</div>'
+    ).join('');
+}
+
+function importarCE(){
+  const g=GA();if(!g)return;
+  const txt=document.getElementById('ce-txt').value.trim();
+  if(!txt){alert('No hay texto para importar.');return;}
+  const lineas=txt.split('\n').map(l=>l.trim()).filter(Boolean);
+  const items=lineas.map(parsearLineaCE).filter(Boolean);
+  if(!items.length){alert('No se encontraron CE válidos. Revisa el formato.');return;}
+  if(!g.bancoCE)g.bancoCE=[];
+  if(document.getElementById('ce-repl').checked){
+    // Conserva el id de los CE que ya existían (por código) para no romper las referencias de pruebas y actividades
+    const porCodigo=new Map(g.bancoCE.map(c=>[c.codigo,c.id]));
+    items.forEach(c=>{if(porCodigo.has(c.codigo))c.id=porCodigo.get(c.codigo);});
+    g.bancoCE=items;
+  } else {
+    // Añadir evitando duplicados de código
+    const existentes=new Set(g.bancoCE.map(c=>c.codigo));
+    items.forEach(c=>{if(!existentes.has(c.codigo))g.bancoCE.push(c);});
+  }
+  save();cerrarModal('m-ce');renderConfig();
+  alert('✅ '+items.length+' criterios importados correctamente.');
+}
+
+function exportarCE(){
+  const g=GA();if(!g)return;
+  const banco=g.bancoCE||[];
+  if(!banco.length){alert('No hay CE en este grupo.');return;}
+  const csv='Código;Descripción;Competencia específica\n'+
+    banco.map(c=>c.codigo+';'+c.desc+';'+c.ce).join('\n');
+  dl(csv,'CE_'+g.nombre.replace(/\s/g,'_')+'.csv','text/csv;charset=utf-8;');
+}
+
+function eliminarCE(id){
+  const g=GA();if(!g)return;
+  g.bancoCE=(g.bancoCE||[]).filter(c=>c.id!==id);
+  save();renderConfig();
+}
+
+function renderCfgCE(){
+  const g=GA();
+  const cont=document.getElementById('cfg-ce');
+  if(!cont)return;
+  if(!g){cont.innerHTML='<p style="color:var(--gris);font-size:.82rem">Selecciona un grupo.</p>';return;}
+  const banco=g.bancoCE||[];
+  if(!banco.length){cont.innerHTML='<p style="color:var(--gris);font-size:.82rem">Sin CE. Pulsa "+ Importar / Editar CE".</p>';return;}
+  // Agrupar por CE (competencia específica)
+  const grupos={};
+  banco.forEach(c=>{const k=c.ce||'Sin CE asignada';if(!grupos[k])grupos[k]=[];grupos[k].push(c);});
+  cont.innerHTML=Object.entries(grupos).map(([k,items])=>
+    '<div style="margin-bottom:8px">'+
+    (k!=='Sin CE asignada'?'<div style="font-size:.75rem;font-weight:600;color:var(--azul);margin-bottom:3px">'+k+'</div>':'')+
+    items.map(c=>
+      '<div class="af" style="padding:3px 0">'+
+      '<span style="font-weight:700;color:var(--azul-m);min-width:80px;font-size:.78rem">'+c.codigo+'</span>'+
+      '<span style="flex:1;font-size:.78rem">'+c.desc+'</span>'+
+      '<button class="btn bd xs" onclick="eliminarCE(\''+c.id+'\')">✕</button></div>'
+    ).join('')+
+    '</div>'
+  ).join('');
+}
+
+// ── Selector múltiple de CE para modales ─────────────────────────────
+function renderCESelector(containerId, seleccionados){
+  const banco=getBancoCE();
+  const cont=document.getElementById(containerId);
+  if(!cont)return;
+  if(!banco.length){
+    cont.innerHTML='<span style="color:var(--gris-m);font-style:italic">Sin CE configurados en este grupo. Ve a Config → Criterios de Evaluación.</span>';
+    return;
+  }
+  const sel=new Set(seleccionados||[]);
+  cont.innerHTML=banco.map(c=>
+    '<label style="display:flex;align-items:center;gap:6px;padding:3px 4px;border-radius:4px;cursor:pointer;'+(sel.has(c.id)?'background:var(--azul-c)':'')+'" id="lbl-'+c.id+'">'+
+    '<input type="checkbox" value="'+c.id+'" '+(sel.has(c.id)?'checked':'')+
+    ' onchange="toggleCELabel(\''+c.id+'\')" style="margin:0">'+
+    '<span style="font-weight:700;color:var(--azul-m);min-width:70px">'+c.codigo+'</span>'+
+    '<span style="font-size:.78rem">'+c.desc+'</span>'+
+    '</label>'
+  ).join('');
+}
+
+function toggleCELabel(id){
+  const lbl=document.getElementById('lbl-'+id);
+  const cb=lbl?.querySelector('input[type=checkbox]');
+  if(lbl&&cb)lbl.style.background=cb.checked?'var(--azul-c)':'';
+}
+
+function getCESeleccionados(containerId){
+  const cont=document.getElementById(containerId);
+  if(!cont)return[];
+  return Array.from(cont.querySelectorAll('input[type=checkbox]:checked')).map(c=>c.value);
+}
+
+// ── Cobertura CE ─────────────────────────────────────────────────────
+function renderCoberturaCE(){
+  const g=GA();
+  const cont=document.getElementById('tabla-ce');
+  if(!cont)return;
+  if(!g){cont.innerHTML='<p style="color:var(--gris)">Selecciona un grupo.</p>';return;}
+  const banco=g.bancoCE||[];
+  if(!banco.length){
+    cont.innerHTML='<div class="vacio"><div class="ic">🎯</div><p>Sin CE configurados.<br>Ve a <strong>Config → Criterios de Evaluación</strong>.</p></div>';
+    return;
+  }
+  const evV=parseInt(document.getElementById('ce-eval-sel').value);
+  const evF=evV===0?null:evV;
+
+  // Recopilar referencias: para cada CE, qué pruebas y actividades lo tienen
+  const refs={}; // {ceId: {pruebas:[nombre], actividades:[desc], total:n}}
+  banco.forEach(c=>refs[c.id]={pruebas:[],actividades:[],total:0});
+
+  // Pruebas
+  (g.unidades||[]).filter(u=>!evF||u.eval===evF).forEach(u=>{
+    (u.pruebas||[]).forEach(p=>{
+      (p.ce||[]).forEach(ceId=>{
+        if(refs[ceId]){refs[ceId].pruebas.push(p.nombre);refs[ceId].total++;}
+      });
+      // También por apartado
+      (p.preguntas||[]).forEach(q=>{
+        (q.ceLista||[]).forEach(ceId=>{
+          if(refs[ceId]&&!refs[ceId].pruebas.includes(p.nombre+'*')){
+            refs[ceId].pruebas.push(p.nombre+' (aptdo.)');refs[ceId].total++;
+          }
+        });
+      });
+    });
+  });
+
+  // Actividades de clase
+  const fEval=getFechasEval(g);
+  Object.entries(g.clase||{}).forEach(([f,d])=>{
+    if(evF&&!fechaEnEval(f,evF,fEval))return;
+    (d.actividades||[]).forEach(ac=>{
+      (ac.ce||[]).forEach(ceId=>{
+        if(refs[ceId]){
+          refs[ceId].actividades.push(ac.desc);
+          refs[ceId].total++;
+        }
+      });
+    });
+  });
+
+  const totalRef=Object.values(refs).reduce((s,r)=>s+r.total,0);
+  const trabajados=banco.filter(c=>refs[c.id].total>0).length;
+
+  // Resumen global
+  let html='<div class="rg" style="margin-bottom:14px">'+
+    '<div class="rc"><div class="et">CE totales</div><div class="vl">'+banco.length+'</div></div>'+
+    '<div class="rc"><div class="et">CE trabajados</div><div class="vl" style="color:var(--verde)">'+trabajados+'</div></div>'+
+    '<div class="rc"><div class="et">Sin trabajar</div><div class="vl" style="color:var(--rojo)">'+(banco.length-trabajados)+'</div></div>'+
+    '<div class="rc"><div class="et">Nº referencias</div><div class="vl">'+totalRef+'</div></div>'+
+    '</div>';
+
+  // Tabla por CE
+  html+='<div class="tw"><table><tr>'+
+    '<th class="tl">Código</th><th class="tl">Descripción</th><th class="tl">CE</th>'+
+    '<th>Veces</th><th class="tl">En pruebas</th><th class="tl">En clase</th></tr>';
+
+  banco.forEach(c=>{
+    const r=refs[c.id];
+    const ok=r.total>0;
+    const bg=ok?'':'background:#fff9c4';
+    const pruebas=[...new Set(r.pruebas)].join(', ')||'—';
+    const acts=[...new Set(r.actividades)].join(', ')||'—';
+    html+='<tr style="'+bg+'">'+
+      '<td style="font-weight:700;color:var(--azul-m)">'+c.codigo+'</td>'+
+      '<td class="tl">'+c.desc+'</td>'+
+      '<td class="tl" style="color:var(--gris);font-size:.75rem">'+c.ce+'</td>'+
+      '<td style="'+(ok?'color:var(--verde);font-weight:700':'color:var(--rojo)')+'">'+(ok?r.total:'⚠️ 0')+'</td>'+
+      '<td class="tl" style="font-size:.75rem">'+pruebas+'</td>'+
+      '<td class="tl" style="font-size:.75rem">'+acts+'</td></tr>';
+  });
+  html+='</table></div>';
+  html+='<p style="color:var(--gris);font-size:.75rem;margin-top:8px">⚠️ amarillo = CE sin ninguna referencia registrada todavía.</p>';
+  cont.innerHTML=html;
+}
+
+function exportarCoberturaCE(){
+  const g=GA();if(!g)return;
+  const banco=g.bancoCE||[];
+  if(!banco.length){alert('No hay CE configurados.');return;}
+  // Reusar la lógica de renderCoberturaCE pero en CSV
+  const evV=parseInt(document.getElementById('ce-eval-sel').value);
+  const evF=evV===0?null:evV;
+  const refs={};
+  banco.forEach(c=>refs[c.id]={pruebas:[],actividades:[],total:0});
+  (g.unidades||[]).filter(u=>!evF||u.eval===evF).forEach(u=>{
+    (u.pruebas||[]).forEach(p=>{
+      (p.ce||[]).forEach(ceId=>{if(refs[ceId]){refs[ceId].pruebas.push(p.nombre);refs[ceId].total++;}});
+    });
+  });
+  const fEval=getFechasEval(g);
+  Object.entries(g.clase||{}).forEach(([f,d])=>{
+    if(evF&&!fechaEnEval(f,evF,fEval))return;
+    (d.actividades||[]).forEach(ac=>{
+      (ac.ce||[]).forEach(ceId=>{if(refs[ceId]){refs[ceId].actividades.push(ac.desc);refs[ceId].total++;}});
+    });
+  });
+  const eval_lbl=evF?evF+'ª Evaluación':'Todo el curso';
+  let csv='Código;Descripción;CE;Veces trabajado;En pruebas;En actividades de clase\n';
+  banco.forEach(c=>{
+    const r=refs[c.id];
+    csv+=c.codigo+';'+c.desc+';'+c.ce+';'+r.total+';'+
+      [...new Set(r.pruebas)].join(' / ')+';'+
+      [...new Set(r.actividades)].join(' / ')+'\n';
+  });
+  dl(csv,'CoberturaCE_'+g.nombre.replace(/\s/g,'_')+'_'+eval_lbl.replace(/\s/g,'')+'.csv','text/csv;charset=utf-8;');
+}
+
+// ══════════════════════════ CALENDARIO ══════════════════════════
+let calMes = new Date().getMonth();
+let calAnio = new Date().getFullYear();
+
+function chgMes(d){
+  calMes+=d;
+  if(calMes>11){calMes=0;calAnio++;}
+  if(calMes<0){calMes=11;calAnio--;}
+  renderCalendario();
+}
+function irMesActual(){
+  calMes=new Date().getMonth();calAnio=new Date().getFullYear();renderCalendario();
+}
+
+function renderCalendario(){
+  const g=GA();
+  const meses=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  document.getElementById('cal-titulo').textContent=meses[calMes]+' '+calAnio;
+  const cont=document.getElementById('cal-grid');
+  if(!g){cont.innerHTML='<p style="color:var(--gris)">Selecciona un grupo.</p>';return;}
+
+  // Recopilar días con datos
+  const diasT=new Set(Object.keys(g.tareas||{}).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)&&diaTareasTieneDatos(g.tareas[f])));
+  const diasC=new Set(Object.keys(g.clase||{}).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)&&(g.clase[f].actividades||[]).length>0));
+  const diasE={};   // fecha → [{u,p}] pruebas con esa fecha
+  (g.unidades||[]).forEach(u=>(u.pruebas||[]).forEach(p=>{
+    if(p.fecha&&/^\d{4}-\d{2}-\d{2}$/.test(p.fecha))(diasE[p.fecha]=diasE[p.fecha]||[]).push({u,p});
+  }));
+
+  const hoyStr=new Date().toISOString().split('T')[0];
+  const primerDia=new Date(calAnio,calMes,1);
+  const ultDia=new Date(calAnio,calMes+1,0);
+  // Día de semana del primero (lunes=0)
+  let dow=(primerDia.getDay()+6)%7; // 0=lun
+  const dias=['L','M','X','J','V','S','D'];
+
+  let html='<div class="cal-grid">';
+  dias.forEach(d=>{ html+='<div class="cal-dh">'+d+'</div>'; });
+  // Celdas vacías antes del primer día
+  for(let i=0;i<dow;i++)html+='<div></div>';
+  // Días del mes
+  for(let d=1;d<=ultDia.getDate();d++){
+    const f=calAnio+'-'+String(calMes+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const esHoy=f===hoyStr;
+    const tieneT=diasT.has(f);
+    const tieneC=diasC.has(f);
+    const exs=diasE[f]||[];
+    const cls='cal-d'+(esHoy?' hoy':'');
+    const onclick=exs.length?
+      'onclick="irAPrueba(\''+exs[0].u.id+'\')"':
+      (tieneT||tieneC)?'onclick="irAFecha(\''+f+'\',\''+(tieneT?'tareas':'clase')+'\')"':'';
+    const tit=exs.length?fmtFechaCorta(f)+' — '+exs.map(x=>x.p.nombre+' ('+(x.u.corto||x.u.nombre)+')').join(', '):f;
+    html+='<div class="'+cls+'" '+onclick+' title="'+mpEsc(tit)+'">';
+    html+='<div class="cal-dn">'+d+'</div>';
+    html+='<div class="cal-dots">';
+    if(tieneT)html+='<div class="cal-dot cal-dot-t" title="Tareas registradas"></div>';
+    if(tieneC)html+='<div class="cal-dot cal-dot-c" title="Actividades de clase"></div>';
+    html+='</div>';
+    exs.forEach(x=>{html+='<div style="font-size:.62rem;line-height:1.15;margin-top:2px;padding:1px 3px;border-radius:3px;background:#ffe0b2;color:#bf360c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📝 '+mpEsc(x.p.nombre)+'</div>';});
+    html+='</div>';
+  }
+  html+='</div>';
+  // Mini resumen del mes
+  const mesStr=calAnio+'-'+String(calMes+1).padStart(2,'0');
+  const diasTMes=[...diasT].filter(f=>f.startsWith(mesStr)).length;
+  const diasCMes=[...diasC].filter(f=>f.startsWith(mesStr)).length;
+  const exMes=Object.keys(diasE).filter(f=>f.startsWith(mesStr)).reduce((s,f)=>s+diasE[f].length,0);
+  html+='<p style="color:var(--gris);font-size:.78rem;margin-top:8px">'+
+    'Este mes: <strong>'+diasTMes+'</strong> días con tareas · <strong>'+diasCMes+'</strong> días con actividades de clase · <strong>'+exMes+'</strong> pruebas</p>';
+  cont.innerHTML=html;
+}
+
+function irAPrueba(uid){
+  const g=GA();const u=(g?.unidades||[]).find(x=>x.id===uid);if(!u)return;
+  document.getElementById('evalSel').value=String(u.eval);
+  uActual=uid;irSec('examenes');
+}
+function irAFecha(f,sec){
+  // Navega a la sección y pone la fecha
+  const fIds={tareas:'fTarea',clase:'fClase'};
+  if(fIds[sec])document.getElementById(fIds[sec]).value=f;
+  irSec(sec);
+}
+
+// ══════════════════════════ INIT ══════════════════════════
+(async () => {
+  await iniciarDatos();
+  if(limpiarDiasVacios()>0)save();   // elimina días vacíos heredados de versiones anteriores
+  renderSelGrupo(); visInicio();
+  hoyFecha('t'); hoyFecha('c'); hoyFecha('a');
+  renderInicio(); renderConfig();
+  iniciarAutoSync();
+})();
+</script>
+</body>
+</html>

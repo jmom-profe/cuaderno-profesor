@@ -339,6 +339,7 @@ input[type=checkbox].tog:checked::after{left:18px}
         <div style="display:flex;gap:8px;margin-bottom:8px">
           <button class="btn bp sm" onclick="abrirMAlumno()">+ Añadir</button>
           <button class="btn bs sm" onclick="abrirModal('m-importar')">📋 Importar lista</button>
+          <button class="btn bs sm" onclick="ordenarAlumnosAZ()" title="Ordena la lista; cada alumno conserva sus notas">↕ Ordenar A-Z</button>
           <button class="btn bs sm" onclick="exportarListaAlumnos()" title="Descarga la lista ordenada alfabéticamente, sin números">⬇ Exportar lista A-Z</button>
           <button class="btn bs sm" onclick="copiarListaAlumnos()" title="Copia la lista ordenada para pegarla en Excel, Word, Classroom…">📄 Copiar lista A-Z</button>
         </div>
@@ -399,7 +400,7 @@ input[type=checkbox].tog:checked::after{left:18px}
           <button class="btn bd sm" onclick="borrarTodo()">🗑 Borrar todo</button>
         </div>
         <div style="background:var(--azul-c);border-radius:6px;padding:12px;font-size:.82rem">
-          <strong style="color:var(--azul)">☁️ Sincronización con Google Drive <span style="font-weight:400;color:var(--gris);font-size:.72rem">(app v16)</span></strong>
+          <strong style="color:var(--azul)">☁️ Sincronización con Google Drive <span style="font-weight:400;color:var(--gris);font-size:.72rem">(app v17)</span></strong>
           <div id="drive-estado-cfg" style="margin:6px 0;font-size:.78rem;color:var(--gris)">Comprobando…</div>
           <div class="campo" style="margin:8px 0 6px">
             <label>URL del Apps Script</label>
@@ -463,7 +464,7 @@ input[type=checkbox].tog:checked::after{left:18px}
     <h3>📋 Importar lista de alumnos</h3>
     <p style="color:var(--gris);font-size:.82rem;margin-bottom:8px">Un alumno por línea: <em>Apellidos, Nombre</em>. Anotaciones opcionales separadas por tabulador.</p>
     <div class="campo"><textarea id="imp-txt" rows="10" placeholder="García López, Ana&#10;Martínez Ruiz, Pedro	TDAH&#10;Sánchez, Laura	Repetidor, Dislexia"></textarea></div>
-    <div class="campo"><label><input type="checkbox" id="imp-repl"> Reemplazar lista existente</label></div>
+    <div class="campo"><label><input type="checkbox" id="imp-repl"> Reemplazar lista existente <span style="color:var(--gris);font-size:.75rem">(los que ya estén conservan sus notas; los que falten pasan a baja)</span></label></div>
     <div class="mdb">
       <button class="btn bs" onclick="cerrarModal('m-importar')">Cancelar</button>
       <button class="btn bp" onclick="importarAlumnos()">Importar</button>
@@ -587,7 +588,7 @@ input[type=checkbox].tog:checked::after{left:18px}
 //  · Si otro dispositivo guardó antes, el Apps Script RECHAZA el guardado y devuelve lo que hay.
 //  · Entonces la app calcula SOLO lo que ha cambiado este dispositivo (respecto a la última
 //    versión que bajó de Drive) y lo aplica encima de lo de Drive. Nunca se sube una copia vieja entera.
-const APP_VER = 'v16';
+const APP_VER = 'v17';
 const SK = 'cuaderno_v3';                    // datos de trabajo (este dispositivo)
 const SK_URL = 'cuaderno_drive_url';         // URL del Apps Script
 const SK_BASE = 'cuaderno_v3_base';          // última versión confirmada en Drive
@@ -714,9 +715,47 @@ function resumenDatos(d){
 }
 function hayCambiosLocales(){ return BASE!==null && JSON.stringify(sinUI(E))!==BASE; }
 
+// ── Identificador fijo de cada alumno (v17) ──────────────────
+// Antes los datos de cada alumno se guardaban por su POSICIÓN en la lista (0,1,2…):
+// al borrar a uno, todos los de debajo se quedaban con los datos del anterior.
+// Ahora cada alumno tiene un id que no cambia aunque se reordene o se dé de baja a alguien.
+// Migración: el alumno que estaba en la posición i recibe el id 'm'+i (igual en todos los
+// dispositivos, para que la sincronización no cree duplicados) y sus datos pasan a ese id.
+function migrarIdsAlumnos(){
+  (E.grupos||[]).forEach(g=>{
+    if(!esObj(g)) return;
+    if(!Array.isArray(g.alumnos)) g.alumnos = [];
+    const usados = new Set(g.alumnos.map(a=>a&&a.id).filter(Boolean));
+    g.alumnos.forEach((a,i)=>{
+      if(esObj(a) && !a.id){
+        let id='m'+i, n=0;
+        while(usados.has(id)) id='m'+i+'x'+(++n);
+        a.id=id; usados.add(id);
+      }
+    });
+    if(g.idsAlumnos) return;                       // este grupo ya está migrado
+    const idDe = i => { const a=g.alumnos[+i]; return a&&a.id ? a.id : null; };
+    const remap = (o,re) => {
+      if(!esObj(o)) return;
+      Object.keys(o).forEach(k=>{
+        const m=re.exec(k); if(!m) return;
+        const id=idDe(m[1]); if(!id) return;        // sin alumno en esa posición: se deja como está
+        o[id+(m[2]||'')]=o[k]; delete o[k];
+      });
+    };
+    Object.values(g.notasPruebas||{}).forEach(x=>remap(x,/^(\d+)()$/));
+    remap(g.notaManual,/^(\d+)()$/);
+    Object.values(g.actitud||{}).forEach(x=>remap(x,/^(\d+)()$/));
+    Object.values(g.tareas||{}).forEach(x=>remap(x,/^(\d+)(_q)?$/));
+    Object.values(g.clase||{}).forEach(x=>remap(x,/^(\d+)((?:_q)?_.+)$/));
+    g.idsAlumnos = 1;
+  });
+}
+
 function normalizar(){
   if(!esObj(E)) E = {};
   if(!Array.isArray(E.grupos)) E.grupos = [];
+  migrarIdsAlumnos();
   if(!E.grupos.find(g=>g.id===E.gActual)){
     let ga = null; try{ ga = localStorage.getItem(SK_GACT); }catch(e){}
     E.gActual = E.grupos.find(g=>g.id===ga) ? ga : (E.grupos[0]?.id || null);
@@ -915,6 +954,20 @@ let uActual = null, secActual = 'inicio';
 
 function GA(){return E.grupos.find(g=>g.id===E.gActual)||null;}
 
+// Alumnos: id fijo (solo letras y números, sin «_») y baja en vez de borrado
+function nuevoIdAlumno(g){
+  let id;
+  do{ id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+  while((g?.alumnos||[]).some(a=>a.id===id));
+  return id;
+}
+function activos(g){return (g?.alumnos||[]).filter(a=>!a.baja);}
+function alumnoPorId(g,id){return (g?.alumnos||[]).find(a=>a.id===id)||null;}
+function normNombre(s){
+  return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/\s*,\s*/g,', ').replace(/\s+/g,' ').trim();
+}
+
 function gDef(){
   return {id:''+Date.now(),nombre:'',materia:'',curso:'',alumnos:[],unidades:[],
     tareas:{},
@@ -1010,11 +1063,11 @@ function chip(a){
 }
 function chips(a){return(a.anotaciones||[]).map(chip).join('');}
 
-function abrirMAlumno(idx){
+function abrirMAlumno(id){
   const g=GA();
-  document.getElementById('ma-idx').value=idx!==undefined?idx:'';
-  if(idx!==undefined&&g){
-    const a=g.alumnos[idx];
+  const a=id?alumnoPorId(g,id):null;
+  document.getElementById('ma-idx').value=a?a.id:'';
+  if(a){
     document.getElementById('ma-nombre').value=a.nombre;
     document.getElementById('ma-anot').value=(a.anotaciones||[]).join(', ');
     document.getElementById('ma-obs').value=a.obs||'';
@@ -1027,23 +1080,65 @@ function abrirMAlumno(idx){
   }
   abrirModal('m-alumno');
 }
+function trasCambioAlumnos(){renderConfig();if(secActual!=='config')renderSec(secActual);}
 function guardarAlumno(){
   const g=GA();if(!g)return;
   const nombre=document.getElementById('ma-nombre').value.trim();
   if(!nombre){alert('Nombre obligatorio.');return;}
   const anotaciones=document.getElementById('ma-anot').value.split(',').map(s=>s.trim()).filter(Boolean);
   const obs=document.getElementById('ma-obs').value.trim();
-  const idx=document.getElementById('ma-idx').value;
-  if(idx!=='')g.alumnos[parseInt(idx)]={nombre,anotaciones,obs};
-  else g.alumnos.push({nombre,anotaciones,obs});
-  save();cerrarModal('m-alumno');renderConfig();if(secActual==='inicio')renderInicio();
+  const id=document.getElementById('ma-idx').value;
+  const a=id?alumnoPorId(g,id):null;
+  if(a){a.nombre=nombre;a.anotaciones=anotaciones;a.obs=obs;}
+  else{
+    const prev=g.alumnos.find(x=>normNombre(x.nombre)===normNombre(nombre));
+    if(prev&&prev.baja){
+      if(confirm(prev.nombre+' está de baja en este grupo.\n\nAceptar → reactivarlo con todos sus datos.\nCancelar → no hacer nada.')){
+        delete prev.baja;save();cerrarModal('m-alumno');trasCambioAlumnos();
+      }
+      return;
+    }
+    if(prev&&!confirm('Ya hay un alumno llamado '+prev.nombre+' en este grupo. ¿Añadir otro igualmente?'))return;
+    g.alumnos.push({id:nuevoIdAlumno(g),nombre,anotaciones,obs});
+  }
+  save();cerrarModal('m-alumno');trasCambioAlumnos();
 }
-function eliminarAlumno(idx){
-  const g=GA();if(!g)return;
-  const nombre=g.alumnos[idx]?.nombre||'este alumno';
-  if(!confirm('¿Eliminar a '+nombre+'?'))return;
-  g.alumnos.splice(idx,1);
-  save();renderConfig();if(secActual==='inicio')renderInicio();
+// Baja: deja de aparecer en listas y notas, pero todos sus datos se conservan
+function darBajaAlumno(id){
+  const g=GA();const a=alumnoPorId(g,id);if(!a)return;
+  if(!confirm('¿Dar de baja a '+a.nombre+'?\n\nDejará de aparecer en las listas y en las notas, pero sus datos se conservan. Puedes reactivarlo desde Config.'))return;
+  a.baja=true;
+  save();trasCambioAlumnos();
+}
+function reactivarAlumno(id){
+  const g=GA();const a=alumnoPorId(g,id);if(!a)return;
+  delete a.baja;
+  save();trasCambioAlumnos();
+}
+// Recorre todos los datos guardados de un alumno (para contarlos o borrarlos)
+function datosAlumno(g,id,borrar){
+  let n=0;
+  const quita=(o,k)=>{if(o&&o[k]!==undefined){n++;if(borrar)delete o[k];}};
+  Object.values(g.notasPruebas||{}).forEach(p=>quita(p,id));
+  quita(g.notaManual,id);
+  Object.values(g.actitud||{}).forEach(d=>quita(d,id));
+  Object.values(g.tareas||{}).forEach(d=>{quita(d,id);quita(d,id+'_q');});
+  Object.values(g.clase||{}).forEach(d=>Object.keys(d||{}).forEach(k=>{if(k.startsWith(id+'_'))quita(d,k);}));
+  return n;
+}
+function borrarAlumnoDefinitivo(id){
+  const g=GA();const a=alumnoPorId(g,id);if(!a)return;
+  const n=datosAlumno(g,id,false);
+  if(!confirm('¿Borrar DEFINITIVAMENTE a '+a.nombre+'?\n\nSe eliminarán '+n+' registros suyos (notas, tareas, clase, actitud). No se puede deshacer.\n\nSi solo quieres que no aparezca, déjalo de baja.'))return;
+  datosAlumno(g,id,true);
+  g.alumnos=g.alumnos.filter(x=>x.id!==id);
+  save();trasCambioAlumnos();
+}
+function ordenarAlumnosAZ(){
+  const g=GA();if(!g||!g.alumnos.length)return;
+  if(!confirm('¿Ordenar la lista de '+g.nombre+' alfabéticamente?\n\nCada alumno conserva sus notas.'))return;
+  g.alumnos.sort((a,b)=>String(a.nombre||'').localeCompare(String(b.nombre||''),'es',{sensitivity:'base'}));
+  save();trasCambioAlumnos();
 }
 function importarAlumnos(){
   const g=GA();if(!g)return;
@@ -1053,28 +1148,60 @@ function importarAlumnos(){
     const p=l.trim().split(/\t/);
     return{nombre:p[0].trim(),anotaciones:p[1]?p[1].split(',').map(s=>s.trim()).filter(Boolean):[],obs:''};
   }).filter(a=>a.nombre);
-  if(document.getElementById('imp-repl').checked)g.alumnos=nuevos;
-  else g.alumnos=[...g.alumnos,...nuevos];
-  save();cerrarModal('m-importar');renderConfig();if(secActual==='inicio')renderInicio();
+  if(!nuevos.length){alert('No hay nombres en la lista.');return;}
+  // Cada nombre se empareja con el alumno que ya existe (así conserva sus notas)
+  const usados=new Set();
+  const plan=nuevos.map(nv=>{
+    const ex=g.alumnos.find(x=>!usados.has(x.id)&&normNombre(x.nombre)===normNombre(nv.nombre));
+    if(ex)usados.add(ex.id);
+    return{nv,ex};
+  });
+  const aplicar=({nv,ex})=>{
+    if(!ex)return{id:nuevoIdAlumno(g),...nv};
+    delete ex.baja;
+    if(nv.anotaciones.length)ex.anotaciones=nv.anotaciones;
+    return ex;
+  };
+  const nNuevos=plan.filter(x=>!x.ex).length;
+  const nReact=plan.filter(x=>x.ex&&x.ex.baja).length;
+  if(document.getElementById('imp-repl').checked){
+    const fuera=g.alumnos.filter(x=>!usados.has(x.id));
+    const aBaja=fuera.filter(x=>!x.baja);
+    if(!confirm('Reemplazar la lista de '+g.nombre+':\n\n'+
+      '· '+(plan.length-nNuevos-nReact)+' se mantienen con sus notas\n'+
+      '· '+nNuevos+' nuevos\n'+
+      (nReact?'· '+nReact+' vuelven de la baja\n':'')+
+      '· '+aBaja.length+' pasan a baja (sus datos se conservan)'+
+      (aBaja.length?':\n    '+aBaja.map(x=>x.nombre).join('\n    '):'')+
+      '\n\n¿Continuar?'))return;
+    const lista=plan.map(aplicar);
+    fuera.forEach(x=>{x.baja=true;});
+    g.alumnos=[...lista,...fuera];
+  } else {
+    const ya=plan.filter(x=>x.ex&&!x.ex.baja).map(x=>x.nv.nombre);
+    plan.forEach(x=>{const a=aplicar(x);if(!x.ex)g.alumnos.push(a);});
+    if(ya.length)alert(nNuevos+' añadidos'+(nReact?', '+nReact+' reactivados':'')+'.\n\nEstos ya estaban y no se han duplicado:\n'+ya.join('\n'));
+  }
+  save();cerrarModal('m-importar');trasCambioAlumnos();
 }
 
 // Lista de alumnos en orden alfabético (Apellidos, Nombre), sin números ni anotaciones
 function listaAlumnosAZ(g){
-  return g.alumnos
+  return activos(g)
     .map(a=>String(a.nombre||'').replace(/\s+,/g,',').replace(/\s{2,}/g,' ').trim())
     .filter(Boolean)
     .sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
 }
 function exportarListaAlumnos(){
   const g=GA();if(!g){alert('Selecciona un grupo.');return;}
-  if(!g.alumnos.length){alert('Este grupo no tiene alumnos.');return;}
+  if(!activos(g).length){alert('Este grupo no tiene alumnos.');return;}
   dl(listaAlumnosAZ(g).join('\r\n')+'\r\n','alumnos_'+g.nombre.replace(/[^\wÀ-ÿ]+/g,'_')+'.txt','text/plain;charset=utf-8;');
 }
 async function copiarListaAlumnos(){
   const g=GA();if(!g){alert('Selecciona un grupo.');return;}
-  if(!g.alumnos.length){alert('Este grupo no tiene alumnos.');return;}
+  if(!activos(g).length){alert('Este grupo no tiene alumnos.');return;}
   const txt=listaAlumnosAZ(g).join('\n');
-  try{await navigator.clipboard.writeText(txt);alert('✅ Lista copiada ('+g.alumnos.length+' alumnos). Pégala donde quieras.');}
+  try{await navigator.clipboard.writeText(txt);alert('✅ Lista copiada ('+activos(g).length+' alumnos). Pégala donde quieras.');}
   catch(e){prompt('No se pudo copiar automáticamente. Selecciona y copia:',txt);}
 }
 
@@ -1087,14 +1214,15 @@ function visInicio(){
 function renderInicio(){
   visInicio();const g=GA();if(!g)return;
   document.getElementById('ini-titulo').textContent=g.nombre+(g.curso?' · '+g.curso:'');
-  document.getElementById('ini-n').textContent='('+g.alumnos.length+' alumnos)';
+  const nBaja=g.alumnos.length-activos(g).length;
+  document.getElementById('ini-n').textContent='('+activos(g).length+' alumnos'+(nBaja?' · '+nBaja+' de baja':'')+')';
   document.getElementById('ini-resumen').innerHTML=
-    '<div class="rc"><div class="et">Alumnos</div><div class="vl">'+g.alumnos.length+'</div></div>'+
+    '<div class="rc"><div class="et">Alumnos</div><div class="vl">'+activos(g).length+'</div></div>'+
     '<div class="rc"><div class="et">Unidades</div><div class="vl">'+((g.unidades||[]).length)+'</div></div>'+
     '<div class="rc"><div class="et">Días tareas</div><div class="vl">'+Object.keys(g.tareas||{}).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)&&diaTareasTieneDatos(g.tareas[f])).length+'</div></div>'+
     '<div class="rc"><div class="et">Materia</div><div class="vl" style="font-size:.85rem">'+(g.materia||'—')+'</div></div>';
   const lista=document.getElementById('ini-lista');
-  lista.innerHTML=g.alumnos.length?g.alumnos.map((a,i)=>
+  lista.innerHTML=activos(g).length?activos(g).map((a,i)=>
     '<div class="af"><span class="anum">'+(i+1)+'</span><span class="anombre">'+a.nombre+'</span><span>'+chips(a)+'</span></div>'
   ).join(''):'<p style="color:var(--gris);font-size:.85rem">Sin alumnos. Ve a Configuración.</p>';
 }
@@ -1155,21 +1283,22 @@ function renderTareas(){
   const tq=existe?totQTarea(dT):0;
   tqEl.style.background=(String(tv)===''||tq<=0)?'#fff9c4':'';
   const cont=document.getElementById('lista-tareas');
-  if(!g.alumnos.length){cont.innerHTML='<p style="color:var(--gris);font-size:.85rem">Añade alumnos en Configuración.</p>';return;}
-  cont.innerHTML=g.alumnos.map((a,i)=>{
+  if(!activos(g).length){cont.innerHTML='<p style="color:var(--gris);font-size:.85rem">Añade alumnos en Configuración.</p>';return;}
+  cont.innerHTML=activos(g).map((a,pos)=>{
+    const i=a.id;
     const ve=dT[i]!==undefined?String(dT[i]):'';
     const vq=dT[i+'_q']!==undefined?String(dT[i+'_q']):'';
     const entBtns=['0','1','2','F','M'].map(op=>
-      '<button class="rrb '+(ve===op?'s'+op:'')+'" onclick="setTarea(\''+f+'\','+i+',\''+op+'\')" title="'+opLbl(op)+'">'+op+'</button>'
+      '<button class="rrb '+(ve===op?'s'+op:'')+'" onclick="setTarea(\''+f+'\',\''+i+'\',\''+op+'\')" title="'+opLbl(op)+'">'+op+'</button>'
     ).join('');
     return '<div class="rrf">'+
-      '<span class="anum">'+(i+1)+'</span>'+
+      '<span class="anum">'+(pos+1)+'</span>'+
       '<span class="rrn">'+a.nombre+chips(a)+'</span>'+
       '<span style="font-size:.7rem;color:var(--gris);margin-right:2px">Entrega</span>'+
       '<span class="rrb-wrap">'+entBtns+'</span>'+
       '<span style="font-size:.7rem;color:var(--gris);margin:0 2px 0 8px">Calidad</span>'+
       '<input type="number" class="qin-t" min="0" max="'+(tq>0?tq:'')+'" step=".5" value="'+vq+'" title="Ejercicios bien" '+
-      'oninput="setTareaQ(\''+f+'\','+i+',this)">'+
+      'oninput="setTareaQ(\''+f+'\',\''+i+'\',this)">'+
       '<span class="qt-lbl" style="font-size:.75rem;color:var(--gris);min-width:28px">/'+(tq>0?tq:'?')+'</span>'+
       '</div>';
   }).join('');
@@ -1236,7 +1365,7 @@ function renderHistTareas(){
     fechas.map(f=>{
       const d=g.tareas[f]||{};
       let c2=0,c1=0,c0=0,cF=0,cM=0;
-      g.alumnos.forEach((_,i)=>{
+      activos(g).forEach(_a=>{const i=_a.id;
         const v=String(d[i]||'');
         if(v==='2')c2++;else if(v==='1')c1++;else if(v==='0')c0++;else if(v==='F')cF++;else if(v==='M')cM++;
       });
@@ -1252,13 +1381,13 @@ function renderHistTareas(){
     }).join('')+'</table></div>';
 
   // Tabla resumen por alumno
-  if(g.alumnos.length){
+  if(activos(g).length){
     const fmt=n=>n!==null?n.toFixed(1):'—';
     const col=n=>{if(n===null)return '';if(n>=7)return 'color:var(--verde)';if(n>=5)return 'color:var(--naranja)';return 'color:var(--rojo)';};
     html+='<h3 style="margin-top:14px;margin-bottom:6px;font-size:.88rem;color:var(--azul)">Resumen por alumno</h3>'+
       '<div class="tw"><table><tr><th class="tl">Alumno</th>'+
       '<th>Nota entrega</th><th>Nota calidad</th><th>Nota tareas</th></tr>'+
-      g.alumnos.map((a,ai)=>{
+      activos(g).map((a,pos)=>{const ai=a.id;
         const {nEnt,nCal}=calcNotasTareasDetalle(g,ai,null);
         const nT=calcNotaTareasEv(g,ai,null);
         return '<tr><td class="tl">'+a.nombre+'</td>'+
@@ -1278,7 +1407,7 @@ function renderClase(){
   document.getElementById('fClaseLbl').textContent=fmtFecha(f);
   const acts=((g.clase&&g.clase[f])||{}).actividades||[];   // solo lectura: no se crea el día hasta añadir una actividad
   const cont=document.getElementById('lista-clase');
-  if(!g.alumnos.length){cont.innerHTML='<p style="color:var(--gris);font-size:.85rem">Añade alumnos en Configuración.</p>';renderHistClase();return;}
+  if(!activos(g).length){cont.innerHTML='<p style="color:var(--gris);font-size:.85rem">Añade alumnos en Configuración.</p>';renderHistClase();return;}
   if(!acts.length){cont.innerHTML='<p style="color:var(--gris);font-size:.85rem">Sin actividades este día. Pulsa "+ Añadir actividad".</p>';renderHistClase();return;}
 
   // Tabla: filas=alumnos, columnas=actividades (entrega+calidad por actividad)
@@ -1301,7 +1430,8 @@ function renderClase(){
   });
   html+='</tr>';
 
-  g.alumnos.forEach((a,i)=>{
+  activos(g).forEach(a=>{
+    const i=a.id;
     html+='<tr><td class="tl">'+a.nombre+chips(a)+'</td>';
     acts.forEach(ac=>{
       const kv=i+'_'+ac.id, kq=i+'_q_'+ac.id;
@@ -1309,10 +1439,10 @@ function renderClase(){
       const ve=g.clase[f][kv]!==undefined?String(g.clase[f][kv]):'';
       const vq=g.clase[f][kq]!==undefined?String(g.clase[f][kq]):'';
       html+='<td><span class="rrb-wrap" style="display:flex;gap:2px;justify-content:center">'+
-        ['0','1','2','F'].map(op=>'<button class="rrb '+(ve===op?'s'+op:'')+'" style="width:28px;height:28px;font-size:.72rem" onclick="setClase(\''+f+'\','+i+',\''+ac.id+'\',\''+op+'\',false)" title="'+opLbl(op)+'">'+op+'</button>').join('')+
+        ['0','1','2','F'].map(op=>'<button class="rrb '+(ve===op?'s'+op:'')+'" style="width:28px;height:28px;font-size:.72rem" onclick="setClase(\''+f+'\',\''+i+'\',\''+ac.id+'\',\''+op+'\',false)" title="'+opLbl(op)+'">'+op+'</button>').join('')+
         '</span></td>'+
         '<td><input type="number" class="qin-'+ac.id+'" min="0" max="'+(tq>0?tq:'')+'" step=".5" value="'+vq+'" title="Ejercicios bien" '+
-        'oninput="setClaseQ(\''+f+'\','+i+',\''+ac.id+'\',this)" style="width:56px"></td>';
+        'oninput="setClaseQ(\''+f+'\',\''+i+'\',\''+ac.id+'\',this)" style="width:56px"></td>';
     });
     html+='</tr>';
   });
@@ -1406,7 +1536,7 @@ function renderHistClase(){
       const d=g.clase[f]||{};
       const acts=d.actividades||[];
       let c2=0,c0=0,cF=0;
-      g.alumnos.forEach((_,i)=>{
+      activos(g).forEach(_a=>{const i=_a.id;
         acts.forEach(ac=>{
           const v=String(d[i+'_'+ac.id]||'');
           if(v==='2'||v==='1')c2++;else if(v==='0')c0++;else if(v==='F')cF++;
@@ -1418,13 +1548,13 @@ function renderHistClase(){
     }).join('')+'</table></div>';
 
   // Resumen por alumno
-  if(g.alumnos.length){
+  if(activos(g).length){
     const fmt=n=>n!==null?n.toFixed(1):'—';
     const col=n=>{if(n===null)return '';if(n>=7)return 'color:var(--verde)';if(n>=5)return 'color:var(--naranja)';return 'color:var(--rojo)';};
     html+='<h3 style="margin-top:14px;margin-bottom:6px;font-size:.88rem;color:var(--azul)">Resumen por alumno</h3>'+
       '<div class="tw"><table><tr><th class="tl">Alumno</th>'+
       '<th>Nota entrega</th><th>Nota calidad</th><th>Nota clase</th></tr>'+
-      g.alumnos.map((a,ai)=>{
+      activos(g).map((a,pos)=>{const ai=a.id;
         const {nEnt,nCal}=calcNotasClaseDetalle(g,ai,null);
         const nC=calcNotaClaseEv(g,ai,null);
         return '<tr><td class="tl">'+a.nombre+'</td>'+
@@ -1650,7 +1780,7 @@ function renderExamenes(){
 
   if(!u.pruebas||!u.pruebas.length){
     html+='<div class="vacio" style="padding:16px"><p>Sin pruebas. Añade la primera.</p></div>';
-  } else if(!g.alumnos.length){
+  } else if(!activos(g).length){
     html+='<p style="color:var(--gris);font-size:.85rem">Añade alumnos en Configuración.</p>';
   } else {
     u.pruebas.forEach(prueba=>{
@@ -1667,7 +1797,7 @@ function renderExamenes(){
       });
       html+='<th class="col-sep">Nota /10</th><th>Recup.</th><th>Final</th></tr>';
 
-      g.alumnos.forEach((a,ai)=>{
+      activos(g).forEach((a,pos)=>{const ai=a.id;
         const notas=(NP[prueba.id]||{})[ai]||{};
         const recup=notas._recup;
         let sumaO=0,sumaM=0;
@@ -1680,12 +1810,12 @@ function renderExamenes(){
         prueba.preguntas.forEach((p,pi)=>{
           const v=notas[pi]!==undefined?notas[pi]:'';
           html+='<td><input type="number" min="0" max="'+p.max+'" step=".5" value="'+v+'" '+
-            'oninput="setNota(\''+prueba.id+'\','+ai+','+pi+',this.value,\''+u.id+'\')" '+
+            'oninput="setNota(\''+prueba.id+'\',\''+ai+'\','+pi+',this.value,\''+u.id+'\')" '+
             'style="width:'+Math.max(44,String(p.max).length*10+26)+'px"></td>';
         });
         html+='<td class="col-sep" id="n10_'+prueba.id+'_'+ai+'" style="'+col(nota10)+'">'+fmt(nota10)+'</td>'+
           '<td><input type="number" min="0" max="10" step=".1" value="'+(recup||'')+'" '+
-          'oninput="setRecup(\''+prueba.id+'\','+ai+',this.value,\''+u.id+'\')" style="width:50px"></td>'+
+          'oninput="setRecup(\''+prueba.id+'\',\''+ai+'\',this.value,\''+u.id+'\')" style="width:50px"></td>'+
           '<td id="nF_'+prueba.id+'_'+ai+'" style="'+col(notaF)+';font-weight:700">'+fmt(notaF)+'</td></tr>';
       });
       html+='</table></div></div>';
@@ -1697,7 +1827,7 @@ function renderExamenes(){
       '<div class="tw" style="margin-top:8px"><table><tr><th class="tl">Alumno</th>';
     u.pruebas.forEach(p=>{html+='<th style="font-size:.72rem">'+p.nombre+'<br>('+p.peso+'%'+(p.fecha?' · '+fmtFechaCorta(p.fecha):'')+')</th>';});
     html+='<th>Nota unidad</th></tr>';
-    g.alumnos.forEach((a,ai)=>{
+    activos(g).forEach((a,pos)=>{const ai=a.id;
       const col=n=>{if(!n&&n!==0)return '';if(n>=9)return 'color:var(--azul);font-weight:700';if(n>=7)return 'color:var(--verde);font-weight:600';if(n>=5)return 'color:var(--naranja)';return 'color:var(--rojo)';};
       const nu=calcNotaUnidad(g,u,ai);
       html+='<tr><td class="tl">'+a.nombre+'</td>';
@@ -1763,15 +1893,16 @@ function renderActitud(){
   const el=document.getElementById('fActitud');if(!el.value)el.value=hoy();
   const f=el.value;
   const dA=(g.actitud&&g.actitud[f])||{};   // solo lectura
-  if(!g.alumnos.length){document.getElementById('lista-actitud').innerHTML='<p style="color:var(--gris);font-size:.85rem">Añade alumnos en Configuración.</p>';return;}
-  document.getElementById('lista-actitud').innerHTML=g.alumnos.map((a,i)=>{
+  if(!activos(g).length){document.getElementById('lista-actitud').innerHTML='<p style="color:var(--gris);font-size:.85rem">Añade alumnos en Configuración.</p>';return;}
+  document.getElementById('lista-actitud').innerHTML=activos(g).map((a,pos)=>{
+    const i=a.id;
     const pts=parseInt(dA[i]||0);
     const cls=pts>0?'pos':pts<0?'neg':'';
-    return '<div class="actf"><span class="anum">'+(i+1)+'</span>'+
+    return '<div class="actf"><span class="anum">'+(pos+1)+'</span>'+
       '<span class="actn">'+a.nombre+chips(a)+'</span>'+
-      '<button class="actb actmen" onclick="setAct(\''+f+'\','+i+',-1)">−</button>'+
+      '<button class="actb actmen" onclick="setAct(\''+f+'\',\''+i+'\',-1)">−</button>'+
       '<span class="actt '+cls+'">'+(pts>0?'+'+pts:pts)+'</span>'+
-      '<button class="actb actmas" onclick="setAct(\''+f+'\','+i+',1)">+</button></div>';
+      '<button class="actb actmas" onclick="setAct(\''+f+'\',\''+i+'\',1)">+</button></div>';
   }).join('');
   renderResAct();
 }
@@ -1785,12 +1916,12 @@ function setAct(f,i,d){
 function renderResAct(){
   const g=GA();if(!g)return;
   const cont=document.getElementById('res-actitud');
-  if(!g.alumnos.length){cont.innerHTML='';return;}
+  if(!activos(g).length){cont.innerHTML='';return;}
   const {puntos,notas}=calcNotaActitudRelativa(g,null);
   const maxP=Math.max(...puntos,0),minP=Math.min(...puntos,0);
   cont.innerHTML='<div class="tw"><table><tr>'+
     '<th class="tl">Alumno</th><th>Puntos acum.</th><th>Nota actitud</th><th>Referencia</th></tr>'+
-    g.alumnos.map((a,i)=>{
+    activos(g).map((a,i)=>{
       const p=puntos[i];const n=notas[i];
       const cp=p>0?'style="color:var(--verde);font-weight:700"':p<0?'style="color:var(--rojo);font-weight:700"':'';
       const cn=n>=7?'color:var(--verde)':n>=5?'color:var(--naranja)':'color:var(--rojo)';
@@ -1982,7 +2113,8 @@ function calcNotaActEv(g,ai,evF){
 
 function calcNotaActitudRelativa(g,evF){
   // Devuelve {puntos:[...], notas:[...]} con escala relativa
-  const puntos=g.alumnos.map((_,ai)=>calcNotaActEv(g,ai,evF));
+  const lst=activos(g);
+  const puntos=lst.map(a=>calcNotaActEv(g,a.id,evF));
   const maxP=Math.max(...puntos,0);
   const minP=Math.min(...puntos,0);
   const notas=puntos.map(p=>{
@@ -1991,7 +2123,8 @@ function calcNotaActitudRelativa(g,evF){
     if(p>0)return maxP>0?5+p/maxP*5:5;
     return minP<0?5+p/minP*(-5):5;
   }).map(n=>Math.min(10,Math.max(0,n)));
-  return{puntos,notas};
+  const porId={};lst.forEach((a,i)=>{porId[a.id]=notas[i];});
+  return{puntos,notas,porId};
 }
 
 function calcNota(g,ai,evF){
@@ -2005,8 +2138,8 @@ function calcNota(g,ai,evF){
   const mediaEx=notasU.length?notasU.reduce((s,n)=>s+n,0)/notasU.length:null;
   const notaT=calcNotaTareasEv(g,ai,evF);   // siempre devuelve número (0 si sin datos y activo)
   const notaC=calcNotaClaseEv(g,ai,evF);
-  const {notas:notasAct}=calcNotaActitudRelativa(g,evF);
-  const notaAct=notasAct[ai];
+  const {porId:notasAct}=calcNotaActitudRelativa(g,evF);
+  const notaAct=notasAct[ai]??5;
   const comp=g.config.componentes;
   let nota=0,pct=0;
   // Todos los componentes activos siempre suman, aunque sea 0
@@ -2042,7 +2175,7 @@ function renderNotas(){
   const g=GA();if(!g)return;
   const evV=parseInt(document.getElementById('evalNotasSel').value);
   const evF=evV===0?null:evV;
-  if(!g.alumnos.length){document.getElementById('tabla-notas').innerHTML='<p style="color:var(--gris)">Sin alumnos.</p>';return;}
+  if(!activos(g).length){document.getElementById('tabla-notas').innerHTML='<p style="color:var(--gris)">Sin alumnos.</p>';return;}
   const esc=g.config.escala;
   const comp=g.config.componentes;
   const fmt=x=>x!==null&&x!==undefined?x.toFixed(2):'—';
@@ -2074,8 +2207,8 @@ function renderNotas(){
     html+='<th style="min-width:80px">Nota<br>✏️ manual</th>';
     html+='<th>Calific.</th></tr>';
 
-    const {notas:notasActRel}=calcNotaActitudRelativa(g,evF);
-    g.alumnos.forEach((a,ai)=>{
+    const {porId:notasActRel}=calcNotaActitudRelativa(g,evF);
+    activos(g).forEach((a,pos)=>{const ai=a.id;
       const notasU=unidades.map(u=>calcNotaUnidad(g,u,ai));
       const mediaEx=notasU.filter(n=>n!==null).length?notasU.filter(n=>n!==null).reduce((s,n)=>s+n,0)/notasU.filter(n=>n!==null).length:null;
       const {nEnt:nEntT,nCal:nCalT}=calcNotasTareasDetalle(g,ai,evF);
@@ -2115,7 +2248,7 @@ function renderNotas(){
       if(comp.actitud?.activo) html+='<td class="col-sep" style="'+col(nA)+'">'+fmt1(nA)+'</td>';
       html+='<td class="col-sep" style="'+col(notaCalcFmt)+';font-weight:700">'+fmt(notaCalcFmt)+'</td>';
       html+='<td><input type="number" min="0" max="10" step=".1" value="'+(manual!==null?manual:'')+'" placeholder="auto" '+
-        'oninput="setNotaManual('+ai+',\''+claveM+'\',this.value)" '+
+        'oninput="setNotaManual(\''+ai+'\',\''+claveM+'\',this.value)" '+
         'class="nota-override" style="width:56px"></td>';
       html+='<td><span class="nb n'+letra+'"'+(manual!==null?' title="Nota manual"':'')+'>'+(manual!==null?'✏️ ':'')+letra+'</span></td></tr>';
     });
@@ -2136,7 +2269,7 @@ function renderNotas(){
       '<th>✏️ manual</th>'+
       '<th>Calific.</th></tr>';
 
-    g.alumnos.forEach((a,ai)=>{
+    activos(g).forEach((a,pos)=>{const ai=a.id;
       const calcEvals=[1,2,3].map(e=>{
         // calcNota sin override para mostrar columna calculada
         const unidades=(g.unidades||[]).filter(u=>u.eval===e);
@@ -2144,7 +2277,7 @@ function renderNotas(){
         const mediaEx=notasU.length?notasU.reduce((s,n)=>s+n,0)/notasU.length:null;
         const nT=comp.tareas?.activo?calcNotaTareasEv(g,ai,e):0;
         const nC=comp.clase?.activo?calcNotaClaseEv(g,ai,e):0;
-        const {notas:nA_arr}=calcNotaActitudRelativa(g,e);
+        const {porId:nA_arr}=calcNotaActitudRelativa(g,e);
         const nA=nA_arr[ai];
         let nota=0,pct=0;
         if(comp.examenes?.activo){nota+=(mediaEx??0)*(comp.examenes.pct/100);pct+=comp.examenes.pct;}
@@ -2169,11 +2302,11 @@ function renderNotas(){
         const ce=calcEvals[i];const me=manuales[i];
         html+='<td style="'+col(ce)+'">'+fmt(ce)+'</td>'+
           '<td><input type="number" min="0" max="10" step=".1" value="'+(me!==null?me:'')+'" placeholder="auto" '+
-          'oninput="setNotaManual('+ai+',\'eval'+(i+1)+'\',this.value)" class="nota-override" style="width:56px"></td>';
+          'oninput="setNotaManual(\''+ai+'\',\'eval'+(i+1)+'\',this.value)" class="nota-override" style="width:56px"></td>';
       });
       html+='<td class="col-sep" style="'+col(nFinalCalc)+';font-weight:700">'+fmt(nFinalCalc)+'</td>'+
         '<td><input type="number" min="0" max="10" step=".1" value="'+(manualFinal!==null?manualFinal:'')+'" placeholder="auto" '+
-        'oninput="setNotaManual('+ai+',\'final\',this.value)" class="nota-override" style="width:56px"></td>'+
+        'oninput="setNotaManual(\''+ai+'\',\'final\',this.value)" class="nota-override" style="width:56px"></td>'+
         '<td><span class="nb n'+letra+'"'+(manualFinal!==null?' title="Nota manual"':'')+'>'+(manualFinal!==null?'✏️ ':'')+letra+'</span></td></tr>';
     });
     html+='</table></div>';
@@ -2187,9 +2320,9 @@ function exportarNotas(){
   const esc=g.config.escala;
   let csv='Nº;Alumno;Anotaciones;1ª Eval;2ª Eval;3ª Eval;Nota Final;Calificación\n';
   const fmt=n=>n!==null?n.toFixed(2).replace('.',','):'';
-  g.alumnos.forEach((a,ai)=>{
+  activos(g).forEach((a,pos)=>{const ai=a.id;
     const [n1,n2,n3,nF]=[1,2,3,null].map(e=>calcNota(g,ai,e));
-    csv+=(ai+1)+';'+a.nombre+';'+(a.anotaciones||[]).join(', ')+';'+fmt(n1)+';'+fmt(n2)+';'+fmt(n3)+';'+fmt(nF)+';'+n2L(nF,esc)+'\n';
+    csv+=(pos+1)+';'+a.nombre+';'+(a.anotaciones||[]).join(', ')+';'+fmt(n1)+';'+fmt(n2)+';'+fmt(n3)+';'+fmt(nF)+';'+n2L(nF,esc)+'\n';
   });
   dl(csv,'notas_'+g.nombre.replace(/\s/g,'_')+'.csv','text/csv;charset=utf-8;');
 }
@@ -2206,11 +2339,20 @@ function renderConfig(){
   ).join(''):'<p style="color:var(--gris);font-size:.85rem">Sin grupos.</p>';
   renderCfgDrive();
   if(!g)return;
-  document.getElementById('cfg-alumnos').innerHTML=g.alumnos.length?g.alumnos.map((a,i)=>
-    '<div class="af"><span class="anum">'+(i+1)+'</span><span class="anombre">'+a.nombre+'</span><span>'+chips(a)+'</span>'+
-    '<button class="btn bs xs" onclick="abrirMAlumno('+i+')">✏️</button>'+
-    '<button class="btn bd xs" onclick="eliminarAlumno('+i+')">✕</button></div>'
-  ).join(''):'<p style="color:var(--gris);font-size:.85rem">Sin alumnos.</p>';
+  let nAct=0;
+  const filaAlumno=a=>{
+    if(a.baja)return '<div class="af" style="opacity:.6"><span class="anum">—</span>'+
+      '<span class="anombre"><s>'+a.nombre+'</s> <span class="chip">de baja</span></span>'+
+      '<button class="btn bv xs" onclick="reactivarAlumno(\''+a.id+'\')" title="Vuelve a las listas con todos sus datos">↩ Reactivar</button>'+
+      '<button class="btn bd xs" onclick="borrarAlumnoDefinitivo(\''+a.id+'\')" title="Borrar el alumno y todos sus datos">🗑</button></div>';
+    nAct++;
+    return '<div class="af"><span class="anum">'+nAct+'</span><span class="anombre">'+a.nombre+'</span><span>'+chips(a)+'</span>'+
+      '<button class="btn bs xs" onclick="abrirMAlumno(\''+a.id+'\')" title="Editar">✏️</button>'+
+      '<button class="btn bd xs" onclick="darBajaAlumno(\''+a.id+'\')" title="Dar de baja (sus datos se conservan)">Baja</button></div>';
+  };
+  document.getElementById('cfg-alumnos').innerHTML=g.alumnos.length?
+    activos(g).map(filaAlumno).join('')+g.alumnos.filter(a=>a.baja).map(filaAlumno).join(''):
+    '<p style="color:var(--gris);font-size:.85rem">Sin alumnos.</p>';
   const cfg=g.config,comp=cfg.componentes;
   // Valores por defecto en pantalla si faltan (no se modifica el dato al pintar)
   const pe=v=>v.pctEnt??50, pc=v=>v.pctCal??50;
@@ -2324,9 +2466,9 @@ function importarDatos(ev){
   const r=new FileReader();
   r.onload=e=>{
     let d;
-    try{d=JSON.parse(e.target.result);if(!d||!Array.isArray(d.grupos))throw 0;}
+    try{d=JSON.parse(e.target.result);if(d&&esObj(d.datos)&&Array.isArray(d.datos.grupos))d=d.datos;if(!d||!Array.isArray(d.grupos))throw 0;}
     catch{alert('Archivo no válido.');return;}
-    const resumen=d.grupos.map(g=>'· '+g.nombre+' ('+(g.alumnos||[]).length+' alumnos, '+(g.unidades||[]).length+' unidades)').join('\n');
+    const resumen=d.grupos.map(g=>'· '+g.nombre+' ('+(g.alumnos||[]).filter(a=>!a.baja).length+' alumnos, '+(g.unidades||[]).length+' unidades)').join('\n');
     if(!confirm('¿Importar este archivo?\n\n'+resumen+'\n\nSustituirá TODOS los datos actuales'+(driveConfigurado()?' (también en Drive y en los demás dispositivos).':'.')))return;
     const gLocal=E.gActual;
     E=sinUI(d);E.gActual=gLocal;normalizar();

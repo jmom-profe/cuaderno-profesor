@@ -144,6 +144,30 @@ input[type=checkbox].tog:checked::after{left:18px}
 .nota-override{background:var(--amarillo-c);border:1px solid var(--amarillo);border-radius:4px;padding:2px 4px;font-size:.78rem;font-weight:700;color:var(--naranja);min-width:46px;text-align:center}
 .sin-datos{background:#fff9c4 !important}
 .th-small{font-size:.7rem;white-space:nowrap}
+/* notas: bloques de evaluación (v18) */
+.tn .ini{border-left:3px solid var(--azul) !important}
+.tn td{font-weight:400 !important}
+.tn td.tl{font-weight:500 !important}
+.tn td.tot{font-weight:800 !important;font-size:.88rem}
+.tn th.gr{font-size:.72rem;text-transform:uppercase;letter-spacing:.03em}
+.tn .b-ex{--cab:#bbdefb;--tot:#e3f2fd}
+.tn .b-ta{--cab:#c8e6c9;--tot:#e8f5e9}
+.tn .b-cl{--cab:#ffe0b2;--tot:#fff3e0}
+.tn .b-ac{--cab:#e1bee7;--tot:#f3e5f5}
+.tn .b-fi{--cab:#cfd8dc;--tot:#eceff1}
+.tn th[class*="b-"]{background:var(--cab)}
+.tn td.tot{background:var(--tot)}
+/* exámenes: cabecera y nombre fijos (v18) */
+.tw.tfija{overflow:auto;max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px);border-top:1px solid var(--borde);border-left:1px solid var(--borde)}
+.tfija table{border-collapse:separate;border-spacing:0}
+.tfija th,.tfija td{border-width:0 1px 1px 0}
+.tfija .col-sep{border-left-width:2px}
+.tfija th{position:sticky;top:0;z-index:2;box-shadow:0 2px 3px rgba(0,0,0,.12)}
+.tfija td.tl{position:sticky;left:0;z-index:1;background:#fff}
+.tfija th.tl{left:0;z-index:3}
+.tfija tr:nth-child(even) td.tl{background:#fafcfe}
+.tfija tr:hover td.tl{background:var(--azul-c)}
+@media(max-width:620px){.tfija th.tl,.tfija td.tl{min-width:120px;max-width:140px;white-space:normal}}
 </style>
 </head>
 <body>
@@ -400,7 +424,7 @@ input[type=checkbox].tog:checked::after{left:18px}
           <button class="btn bd sm" onclick="borrarTodo()">🗑 Borrar todo</button>
         </div>
         <div style="background:var(--azul-c);border-radius:6px;padding:12px;font-size:.82rem">
-          <strong style="color:var(--azul)">☁️ Sincronización con Google Drive <span style="font-weight:400;color:var(--gris);font-size:.72rem">(app v17)</span></strong>
+          <strong style="color:var(--azul)">☁️ Sincronización con Google Drive <span style="font-weight:400;color:var(--gris);font-size:.72rem">(app v18)</span></strong>
           <div id="drive-estado-cfg" style="margin:6px 0;font-size:.78rem;color:var(--gris)">Comprobando…</div>
           <div class="campo" style="margin:8px 0 6px">
             <label>URL del Apps Script</label>
@@ -588,7 +612,7 @@ input[type=checkbox].tog:checked::after{left:18px}
 //  · Si otro dispositivo guardó antes, el Apps Script RECHAZA el guardado y devuelve lo que hay.
 //  · Entonces la app calcula SOLO lo que ha cambiado este dispositivo (respecto a la última
 //    versión que bajó de Drive) y lo aplica encima de lo de Drive. Nunca se sube una copia vieja entera.
-const APP_VER = 'v17';
+const APP_VER = 'v18';
 const SK = 'cuaderno_v3';                    // datos de trabajo (este dispositivo)
 const SK_URL = 'cuaderno_drive_url';         // URL del Apps Script
 const SK_BASE = 'cuaderno_v3_base';          // última versión confirmada en Drive
@@ -1790,7 +1814,7 @@ function renderExamenes(){
         ' <span style="font-weight:400;font-size:.75rem;color:var(--gris)">'+prueba.tipo+' · peso '+prueba.peso+'%'+(prueba.fecha?' · 📅 '+fmtFechaCorta(prueba.fecha):' · <span style="color:var(--naranja)">sin fecha</span>')+'</span></span>'+
         '<button class="btn bs xs" onclick="abrirMPrueba(\''+u.id+'\',\''+prueba.id+'\')">✏️</button>'+
         '<button class="btn bd xs" onclick="eliminarPrueba(\''+u.id+'\',\''+prueba.id+'\')">✕</button></div>'+
-        '<div class="tw"><table><tr><th class="tl">Alumno</th>';
+        '<div class="tw tfija"><table><tr><th class="tl">Alumno</th>';
       prueba.preguntas.forEach(p=>{
         html+='<th>'+p.nombre+(p.criterio?'<br><span style="font-weight:400;font-size:.68rem;color:var(--azul-m)">'+p.criterio+'</span>':'')+
           '<br><span style="font-weight:400;font-size:.68rem">(/'+p.max+')</span></th>';
@@ -1824,7 +1848,7 @@ function renderExamenes(){
     // Resumen unidad
     html+='<div style="background:var(--azul-c);border-radius:6px;padding:10px;margin-top:4px">'+
       '<strong style="font-size:.85rem;color:var(--azul)">Nota de la unidad</strong>'+
-      '<div class="tw" style="margin-top:8px"><table><tr><th class="tl">Alumno</th>';
+      '<div class="tw tfija" style="margin-top:8px;background:#fff"><table><tr><th class="tl">Alumno</th>';
     u.pruebas.forEach(p=>{html+='<th style="font-size:.72rem">'+p.nombre+'<br>('+p.peso+'%'+(p.fecha?' · '+fmtFechaCorta(p.fecha):'')+')</th>';});
     html+='<th>Nota unidad</th></tr>';
     activos(g).forEach((a,pos)=>{const ai=a.id;
@@ -1840,7 +1864,11 @@ function renderExamenes(){
     html+='</table></div></div>';
   }
   html+='</div>';
-  document.getElementById('panel-unidad').innerHTML=html;
+  const panel=document.getElementById('panel-unidad');
+  const pos=panel.dataset.unidad===u.id?Array.from(panel.querySelectorAll('.tfija'),t=>[t.scrollTop,t.scrollLeft]):[];
+  panel.innerHTML=html;
+  panel.dataset.unidad=u.id;
+  panel.querySelectorAll('.tfija').forEach((t,i)=>{if(pos[i]){t.scrollTop=pos[i][0];t.scrollLeft=pos[i][1];}});
 }
 
 function selU(id){uActual=id;renderExamenes();}
@@ -2189,23 +2217,21 @@ function renderNotas(){
     const pctEnt_C=comp.clase?.pctEnt??50;
     const pctCal_C=comp.clase?.pctCal??50;
 
-    let html='<div class="tw"><table><tr><th class="tl">Alumno</th>';
-    unidades.forEach(u=>{ html+='<th class="th-small" title="'+u.nombre+'">'+(u.corto||u.nombre)+'</th>'; });
-    if(comp.examenes?.activo) html+='<th class="th-small col-sep">Exámen<br>('+comp.examenes.pct+'%)</th>';
-    if(comp.tareas?.activo){
-      html+='<th class="th-small col-sep">Entrega<br>('+pctEnt_T+'%)</th>';
-      html+='<th class="th-small">Calidad<br>('+pctCal_T+'%)</th>';
-      html+='<th class="th-small">→ Tareas<br>('+comp.tareas.pct+'%)</th>';
-    }
-    if(comp.clase?.activo){
-      html+='<th class="th-small col-sep">Entrega<br>('+pctEnt_C+'%)</th>';
-      html+='<th class="th-small">Calidad<br>('+pctCal_C+'%)</th>';
-      html+='<th class="th-small">→ Clase<br>('+comp.clase.pct+'%)</th>';
-    }
-    if(comp.actitud?.activo) html+='<th class="th-small col-sep">Actitud<br>('+comp.actitud.pct+'%)</th>';
-    html+='<th class="col-sep" style="min-width:80px">Nota<br>calculada</th>';
-    html+='<th style="min-width:80px">Nota<br>✏️ manual</th>';
-    html+='<th>Calific.</th></tr>';
+    // Fila 1: nombre de cada bloque. Fila 2: columnas del bloque.
+    let f1='<th class="tl" rowspan="2">Alumno</th>', f2='';
+    const bloque=(cls,titulo,cols)=>{
+      if(!cols.length)return;
+      f1+='<th class="gr ini '+cls+'" colspan="'+cols.length+'">'+titulo+'</th>';
+      cols.forEach(([txt,attr],i)=>{f2+='<th class="th-small '+cls+(i?'':' ini')+'"'+(attr||'')+'>'+txt+'</th>';});
+    };
+    const colsEx=unidades.map(u=>[u.corto||u.nombre,' title="'+mpEsc(u.nombre)+'"']);
+    if(comp.examenes?.activo)colsEx.push(['Total']);
+    bloque('b-ex',comp.examenes?.activo?'Exámenes ('+comp.examenes.pct+'%)':'Unidades',colsEx);
+    if(comp.tareas?.activo)bloque('b-ta','Tareas ('+comp.tareas.pct+'%)',[['Entrega<br>('+pctEnt_T+'%)'],['Calidad<br>('+pctCal_T+'%)'],['Total']]);
+    if(comp.clase?.activo)bloque('b-cl','Clase ('+comp.clase.pct+'%)',[['Entrega<br>('+pctEnt_C+'%)'],['Calidad<br>('+pctCal_C+'%)'],['Total']]);
+    if(comp.actitud?.activo)bloque('b-ac','Actitud ('+comp.actitud.pct+'%)',[['Total']]);
+    bloque('b-fi','Evaluación',[['Nota<br>calculada',' style="min-width:80px"'],['Nota<br>✏️ manual',' style="min-width:80px"'],['Calific.']]);
+    let html='<div class="tw"><table class="tn"><tr>'+f1+'</tr><tr>'+f2+'</tr>';
 
     const {porId:notasActRel}=calcNotaActitudRelativa(g,evF);
     activos(g).forEach((a,pos)=>{const ai=a.id;
@@ -2233,20 +2259,20 @@ function renderNotas(){
       const letra=n2L(nFinal,esc);
 
       html+='<tr><td class="tl">'+a.nombre+chips(a)+'</td>';
-      notasU.forEach(n=>{ html+='<td style="'+col(n)+'">'+(n!==null?n.toFixed(2):'—')+'</td>'; });
-      if(comp.examenes?.activo) html+='<td class="col-sep" style="'+col(mediaEx)+(sinEx?';background:#fff9c4':'')+'"'+(sinEx?' title="Sin pruebas registradas"':'')+'>'+fmt(mediaEx)+'</td>';
+      notasU.forEach((n,i)=>{ html+='<td'+(i?'':' class="ini"')+' style="'+col(n)+'">'+(n!==null?n.toFixed(2):'—')+'</td>'; });
+      if(comp.examenes?.activo) html+='<td class="tot b-ex'+(notasU.length?'':' ini')+'" style="'+col(mediaEx)+(sinEx?';background:#fff9c4':'')+'"'+(sinEx?' title="Sin pruebas registradas"':'')+'>'+fmt(mediaEx)+'</td>';
       if(comp.tareas?.activo){
-        html+='<td class="col-sep" style="'+col(nEntT)+(sinT?';background:#fff9c4':'')+'">'+fmt1(nEntT)+'</td>';
+        html+='<td class="ini" style="'+col(nEntT)+(sinT?';background:#fff9c4':'')+'">'+fmt1(nEntT)+'</td>';
         html+='<td style="'+col(nCalT)+(sinT?';background:#fff9c4':'')+'">'+fmt1(nCalT)+'</td>';
-        html+='<td style="'+col(nT)+(sinT?';background:#fff9c4':'')+';font-weight:600">'+fmt1(nT)+(sinT?' ⚠️':'')+'</td>';
+        html+='<td class="tot b-ta" style="'+col(nT)+(sinT?';background:#fff9c4':'')+'">'+fmt1(nT)+(sinT?' ⚠️':'')+'</td>';
       }
       if(comp.clase?.activo){
-        html+='<td class="col-sep" style="'+col(nEntC)+(sinC?';background:#fff9c4':'')+'">'+fmt1(nEntC)+'</td>';
+        html+='<td class="ini" style="'+col(nEntC)+(sinC?';background:#fff9c4':'')+'">'+fmt1(nEntC)+'</td>';
         html+='<td style="'+col(nCalC)+(sinC?';background:#fff9c4':'')+'">'+fmt1(nCalC)+'</td>';
-        html+='<td style="'+col(nC)+(sinC?';background:#fff9c4':'')+';font-weight:600">'+fmt1(nC)+(sinC?' ⚠️':'')+'</td>';
+        html+='<td class="tot b-cl" style="'+col(nC)+(sinC?';background:#fff9c4':'')+'">'+fmt1(nC)+(sinC?' ⚠️':'')+'</td>';
       }
-      if(comp.actitud?.activo) html+='<td class="col-sep" style="'+col(nA)+'">'+fmt1(nA)+'</td>';
-      html+='<td class="col-sep" style="'+col(notaCalcFmt)+';font-weight:700">'+fmt(notaCalcFmt)+'</td>';
+      if(comp.actitud?.activo) html+='<td class="tot b-ac ini" style="'+col(nA)+'">'+fmt1(nA)+'</td>';
+      html+='<td class="tot b-fi ini" style="'+col(notaCalcFmt)+'">'+fmt(notaCalcFmt)+'</td>';
       html+='<td><input type="number" min="0" max="10" step=".1" value="'+(manual!==null?manual:'')+'" placeholder="auto" '+
         'oninput="setNotaManual(\''+ai+'\',\''+claveM+'\',this.value)" '+
         'class="nota-override" style="width:56px"></td>';

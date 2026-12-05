@@ -424,7 +424,7 @@ input[type=checkbox].tog:checked::after{left:18px}
           <button class="btn bd sm" onclick="borrarTodo()">🗑 Borrar todo</button>
         </div>
         <div style="background:var(--azul-c);border-radius:6px;padding:12px;font-size:.82rem">
-          <strong style="color:var(--azul)">☁️ Sincronización con Google Drive <span style="font-weight:400;color:var(--gris);font-size:.72rem">(app v18)</span></strong>
+          <strong style="color:var(--azul)">☁️ Sincronización con Google Drive <span style="font-weight:400;color:var(--gris);font-size:.72rem">(app v19)</span></strong>
           <div id="drive-estado-cfg" style="margin:6px 0;font-size:.78rem;color:var(--gris)">Comprobando…</div>
           <div class="campo" style="margin:8px 0 6px">
             <label>URL del Apps Script</label>
@@ -612,7 +612,7 @@ input[type=checkbox].tog:checked::after{left:18px}
 //  · Si otro dispositivo guardó antes, el Apps Script RECHAZA el guardado y devuelve lo que hay.
 //  · Entonces la app calcula SOLO lo que ha cambiado este dispositivo (respecto a la última
 //    versión que bajó de Drive) y lo aplica encima de lo de Drive. Nunca se sube una copia vieja entera.
-const APP_VER = 'v18';
+const APP_VER = 'v19';
 const SK = 'cuaderno_v3';                    // datos de trabajo (este dispositivo)
 const SK_URL = 'cuaderno_drive_url';         // URL del Apps Script
 const SK_BASE = 'cuaderno_v3_base';          // última versión confirmada en Drive
@@ -737,6 +737,15 @@ function resumenDatos(d){
   });
   return gs.length+' grupos · '+u+' unidades · '+notas+' alumnos con notas de pruebas · '+dias+' días de tareas/clase';
 }
+// Los identificadores van dentro de los botones: solo letras, números y «_» (v19)
+function idsValidos(d){
+  const ok=x=>!x||x.id===undefined||x.id===null||x.id===''||/^[A-Za-z0-9_]+$/.test(String(x.id));
+  const lista=a=>Array.isArray(a)?a:[];
+  return lista(d&&d.grupos).every(g=>ok(g)&&lista(g?.alumnos).every(ok)&&lista(g?.bancoCE).every(ok)&&
+    lista(g?.unidades).every(u=>ok(u)&&lista(u?.pruebas).every(ok))&&
+    Object.values(g?.clase||{}).every(c=>lista(c?.actividades).every(ok))&&
+    Object.keys(g?.config?.componentes||{}).every(k=>/^[A-Za-z0-9_]+$/.test(k)));
+}
 function hayCambiosLocales(){ return BASE!==null && JSON.stringify(sinUI(E))!==BASE; }
 
 // ── Identificador fijo de cada alumno (v17) ──────────────────
@@ -829,6 +838,7 @@ async function apiPost(body){
 
 // ── Integrar lo que hay en Drive ─────────────────────────────
 function integrarRemoto(datos, rev){
+  if(datos && !idsValidos(datos)) throw new Error('DATOS_NO_VALIDOS');
   const antes = JSON.stringify(E);
   const gLocal = E.gActual;
   if(datos===null || datos===undefined){
@@ -919,6 +929,12 @@ function manejarErrorSync(err){
     setEstadoDrive('error','Apps Script antiguo — actualízalo (ver Config). Guardando solo aquí');
     return;
   }
+  if(m==='DATOS_NO_VALIDOS'){
+    setEstadoDrive('error','Datos de Drive con identificadores no válidos: no se han cargado');
+    if(!_sync.avisoIds){_sync.avisoIds=true; // una sola vez por sesión
+    alert('⚠️ Los datos que hay en Drive contienen identificadores que la app no genera. No se han cargado ni se ha cambiado nada en este dispositivo. Revisa las copias de seguridad en Drive.');}
+    return;
+  }
   if(/CLIENTE_ANTIGUO/.test(m)){ setEstadoDrive('error','Esta copia de la app es antigua: recarga la página'); return; }
   setEstadoDrive('offline','Sin conexión con Drive — guardado aquí, se subirá luego');
   programarSubida(30000);
@@ -975,6 +991,20 @@ function iniciarAutoSync(){
 // <<< SYNC ═══════════════════════════════════════════════════════════════
 
 let uActual = null, secActual = 'inicio';
+
+// ── Seguridad (v19) ──────────────────────────────────────────
+// Todo dato que se pinta en la página pasa por H(): se muestra como texto, nunca como código.
+// Se limpia al mostrar; los datos guardados no cambian.
+function H(v){
+  return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+// Celda de CSV: sin fórmulas de Excel y sin que «;» o saltos de línea descuadren columnas
+function csvCel(v){
+  let t=String(v==null?'':v);
+  if(/^[=+\-@\t\r]/.test(t))t="'"+t;
+  return /[;"\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;
+}
 
 function GA(){return E.grupos.find(g=>g.id===E.gActual)||null;}
 
@@ -1077,13 +1107,13 @@ function eliminarGrupo(id){
 
 // ══════════════════════════ ALUMNOS ══════════════════════════
 function chip(a){
-  const u=a.toUpperCase();
+  const u=String(a).toUpperCase();
   let c='';
   if(u.includes('TDAH')||u.includes('TDA'))c='ct';
   else if(u.includes('DIX')||u.includes('DISLEX'))c='cd';
   else if(u.includes('ADAP'))c='ca';
   else if(u.includes('REP'))c='cr';
-  return '<span class="chip '+c+'">'+a+'</span>';
+  return '<span class="chip '+c+'">'+H(a)+'</span>';
 }
 function chips(a){return(a.anotaciones||[]).map(chip).join('');}
 
@@ -1244,10 +1274,10 @@ function renderInicio(){
     '<div class="rc"><div class="et">Alumnos</div><div class="vl">'+activos(g).length+'</div></div>'+
     '<div class="rc"><div class="et">Unidades</div><div class="vl">'+((g.unidades||[]).length)+'</div></div>'+
     '<div class="rc"><div class="et">Días tareas</div><div class="vl">'+Object.keys(g.tareas||{}).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)&&diaTareasTieneDatos(g.tareas[f])).length+'</div></div>'+
-    '<div class="rc"><div class="et">Materia</div><div class="vl" style="font-size:.85rem">'+(g.materia||'—')+'</div></div>';
+    '<div class="rc"><div class="et">Materia</div><div class="vl" style="font-size:.85rem">'+H(g.materia||'—')+'</div></div>';
   const lista=document.getElementById('ini-lista');
   lista.innerHTML=activos(g).length?activos(g).map((a,i)=>
-    '<div class="af"><span class="anum">'+(i+1)+'</span><span class="anombre">'+a.nombre+'</span><span>'+chips(a)+'</span></div>'
+    '<div class="af"><span class="anum">'+(i+1)+'</span><span class="anombre">'+H(a.nombre)+'</span><span>'+chips(a)+'</span></div>'
   ).join(''):'<p style="color:var(--gris);font-size:.85rem">Sin alumnos. Ve a Configuración.</p>';
 }
 
@@ -1317,11 +1347,11 @@ function renderTareas(){
     ).join('');
     return '<div class="rrf">'+
       '<span class="anum">'+(pos+1)+'</span>'+
-      '<span class="rrn">'+a.nombre+chips(a)+'</span>'+
+      '<span class="rrn">'+H(a.nombre)+chips(a)+'</span>'+
       '<span style="font-size:.7rem;color:var(--gris);margin-right:2px">Entrega</span>'+
       '<span class="rrb-wrap">'+entBtns+'</span>'+
       '<span style="font-size:.7rem;color:var(--gris);margin:0 2px 0 8px">Calidad</span>'+
-      '<input type="number" class="qin-t" min="0" max="'+(tq>0?tq:'')+'" step=".5" value="'+vq+'" title="Ejercicios bien" '+
+      '<input type="number" class="qin-t" min="0" max="'+(tq>0?tq:'')+'" step=".5" value="'+H(vq)+'" title="Ejercicios bien" '+
       'oninput="setTareaQ(\''+f+'\',\''+i+'\',this)">'+
       '<span class="qt-lbl" style="font-size:.75rem;color:var(--gris);min-width:28px">/'+(tq>0?tq:'?')+'</span>'+
       '</div>';
@@ -1395,7 +1425,7 @@ function renderHistTareas(){
       });
       const t=totQTarea(d);
       const dd=new Date(f+'T12:00:00');
-      return '<tr><td>'+dd.toLocaleDateString('es-ES')+'</td><td class="tl">'+(d.desc||'—')+'</td>'+
+      return '<tr><td>'+dd.toLocaleDateString('es-ES')+'</td><td class="tl">'+H(d.desc||'—')+'</td>'+
         '<td style="color:var(--verde)">'+c2+'</td>'+
         '<td style="color:var(--amarillo)">'+c1+'</td>'+
         '<td style="color:var(--rojo)">'+c0+'</td>'+
@@ -1414,7 +1444,7 @@ function renderHistTareas(){
       activos(g).map((a,pos)=>{const ai=a.id;
         const {nEnt,nCal}=calcNotasTareasDetalle(g,ai,null);
         const nT=calcNotaTareasEv(g,ai,null);
-        return '<tr><td class="tl">'+a.nombre+'</td>'+
+        return '<tr><td class="tl">'+H(a.nombre)+'</td>'+
           '<td style="'+col(nEnt)+'">'+fmt(nEnt)+'</td>'+
           '<td style="'+col(nCal)+'">'+fmt(nCal)+'</td>'+
           '<td style="font-weight:700;'+col(nT)+'">'+fmt(nT)+'</td></tr>';
@@ -1438,7 +1468,7 @@ function renderClase(){
   let html='<div class="tw"><table><tr><th class="tl">Alumno</th>';
   acts.forEach((ac,ai_)=>{
     html+='<th colspan="2" style="background:var(--azul-c)">'+
-      ac.desc+'<br><span style="font-weight:400;font-size:.7rem;color:var(--gris)">'+tipoAct(ac.tipo)+'</span>'+
+      H(ac.desc)+'<br><span style="font-weight:400;font-size:.7rem;color:var(--gris)">'+H(tipoAct(ac.tipo))+'</span>'+
       ' <button style="background:none;border:none;cursor:pointer;color:var(--rojo);font-size:.7rem" onclick="eliminarActividad(\''+f+'\',\''+ac.id+'\')" title="Eliminar actividad">✕</button>'+
       '</th>';
   });
@@ -1447,7 +1477,7 @@ function renderClase(){
     const tv=ac.totalQ===undefined?3:ac.totalQ;   // actividades antiguas: total 3 (equivale a la escala 0-3 anterior)
     html+='<th style="font-size:.7rem">Entrega</th>'+
       '<th style="font-size:.7rem;white-space:nowrap">Calidad · total '+
-      '<input type="number" min="0" step="1" id="tq-'+ac.id+'" value="'+tv+'" placeholder="nº" title="Nº total de ejercicios evaluados" '+
+      '<input type="number" min="0" step="1" id="tq-'+ac.id+'" value="'+H(tv)+'" placeholder="nº" title="Nº total de ejercicios evaluados" '+
       'oninput="setTotalQ(\''+f+'\',\''+ac.id+'\',this.value)" '+
       'style="width:46px;padding:3px;border:1px solid var(--borde);border-radius:4px;text-align:center;font-size:.78rem;font-weight:700;'+
       (String(tv)===''?'background:#fff9c4':'')+'"></th>';
@@ -1456,7 +1486,7 @@ function renderClase(){
 
   activos(g).forEach(a=>{
     const i=a.id;
-    html+='<tr><td class="tl">'+a.nombre+chips(a)+'</td>';
+    html+='<tr><td class="tl">'+H(a.nombre)+chips(a)+'</td>';
     acts.forEach(ac=>{
       const kv=i+'_'+ac.id, kq=i+'_q_'+ac.id;
       const tq=totQAct(ac);
@@ -1465,7 +1495,7 @@ function renderClase(){
       html+='<td><span class="rrb-wrap" style="display:flex;gap:2px;justify-content:center">'+
         ['0','1','2','F'].map(op=>'<button class="rrb '+(ve===op?'s'+op:'')+'" style="width:28px;height:28px;font-size:.72rem" onclick="setClase(\''+f+'\',\''+i+'\',\''+ac.id+'\',\''+op+'\',false)" title="'+opLbl(op)+'">'+op+'</button>').join('')+
         '</span></td>'+
-        '<td><input type="number" class="qin-'+ac.id+'" min="0" max="'+(tq>0?tq:'')+'" step=".5" value="'+vq+'" title="Ejercicios bien" '+
+        '<td><input type="number" class="qin-'+ac.id+'" min="0" max="'+(tq>0?tq:'')+'" step=".5" value="'+H(vq)+'" title="Ejercicios bien" '+
         'oninput="setClaseQ(\''+f+'\',\''+i+'\',\''+ac.id+'\',this)" style="width:56px"></td>';
     });
     html+='</tr>';
@@ -1567,7 +1597,7 @@ function renderHistClase(){
         });
       });
       const dd=new Date(f+'T12:00:00');
-      return '<tr><td>'+dd.toLocaleDateString('es-ES')+'</td><td class="tl">'+acts.map(a=>a.desc).join(', ')+'</td>'+
+      return '<tr><td>'+dd.toLocaleDateString('es-ES')+'</td><td class="tl">'+H(acts.map(a=>a.desc).join(', '))+'</td>'+
         '<td style="color:var(--verde)">'+c2+'</td><td style="color:var(--rojo)">'+c0+'</td><td style="color:#7b1fa2">'+cF+'</td></tr>';
     }).join('')+'</table></div>';
 
@@ -1581,7 +1611,7 @@ function renderHistClase(){
       activos(g).map((a,pos)=>{const ai=a.id;
         const {nEnt,nCal}=calcNotasClaseDetalle(g,ai,null);
         const nC=calcNotaClaseEv(g,ai,null);
-        return '<tr><td class="tl">'+a.nombre+'</td>'+
+        return '<tr><td class="tl">'+H(a.nombre)+'</td>'+
           '<td style="'+col(nEnt)+'">'+fmt(nEnt)+'</td>'+
           '<td style="'+col(nCal)+'">'+fmt(nCal)+'</td>'+
           '<td style="font-weight:700;'+col(nC)+'">'+fmt(nC)+'</td></tr>';
@@ -1647,7 +1677,6 @@ function mpSetPesoPorTipo(){
   else if(tipo==='ejercicios')el.value=20;
   else el.value='';
 }
-function mpEsc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
 function mpAddQ(n,m,c,ceLista,orig){
   const banco=getBancoCE();
   const l=document.getElementById('mp-lista');
@@ -1665,16 +1694,16 @@ function mpAddQ(n,m,c,ceLista,orig){
     '<div class="mpce-sel" style="max-height:80px;overflow-y:auto;padding:4px;border:1px solid var(--borde);border-radius:4px;font-size:.72rem;background:#fff">'+
     banco.map(ce=>'<label style="display:flex;align-items:center;gap:4px;padding:1px 0;cursor:pointer">'+
       '<input type="checkbox" class="mpce-cb" value="'+ce.id+'" '+(selCE.has(ce.id)?'checked':'')+'>'+
-      '<span style="font-weight:700;color:var(--azul-m)">'+ce.codigo+'</span> '+ce.desc+
+      '<span style="font-weight:700;color:var(--azul-m)">'+H(ce.codigo)+'</span> '+H(ce.desc)+
       '</label>').join('')+
     '</div></div>':'';
   d.innerHTML='<div style="display:flex;gap:5px;align-items:flex-end;flex-wrap:wrap">'+
     '<div class="campo" style="flex:2;min-width:90px;margin:0"><label class="mpl">Aptdo. '+i+'</label>'+
-    '<input type="text" class="mpn" data-auto="'+(auto?'1':'0')+'" oninput="this.dataset.auto=\'0\'" placeholder="Ej: Operaciones" value="'+mpEsc(nombreDef)+'"></div>'+
+    '<input type="text" class="mpn" data-auto="'+(auto?'1':'0')+'" oninput="this.dataset.auto=\'0\'" placeholder="Ej: Operaciones" value="'+H(nombreDef)+'"></div>'+
     '<div class="campo" style="min-width:65px;margin:0"><label>Pts máx.</label>'+
-    '<input type="number" class="mpm" min="0" step=".5" value="'+(m||10)+'" style="width:65px"></div>'+
+    '<input type="number" class="mpm" min="0" step=".5" value="'+H(m||10)+'" style="width:65px"></div>'+
     '<div class="campo" style="flex:2;min-width:80px;margin:0"><label>Criterio libre</label>'+
-    '<input type="text" class="mpc" placeholder="Ej: MAT.CE.1" value="'+mpEsc(c||'')+'"></div>'+
+    '<input type="text" class="mpc" placeholder="Ej: MAT.CE.1" value="'+H(c||'')+'"></div>'+
     '<button type="button" title="Quitar apartado" style="background:none;border:1px solid var(--rojo);color:var(--rojo);border-radius:4px;padding:3px 7px;cursor:pointer;font-size:.75rem;align-self:flex-end;margin-bottom:12px" onclick="mpQuitar(this)">✕</button>'+
     '</div>'+ceHtml;
   l.appendChild(d);
@@ -1780,7 +1809,7 @@ function renderExamenes(){
   if(!uActual||!unidades.find(u=>u.id===uActual))uActual=unidades[0].id;
   tc.innerHTML=unidades.map(u=>
     '<span style="display:inline-flex;gap:2px;align-items:center;margin-bottom:4px">'+
-    '<button class="utab '+(u.id===uActual?'activo':'')+'" onclick="selU(\''+u.id+'\')">'+u.nombre+'</button>'+
+    '<button class="utab '+(u.id===uActual?'activo':'')+'" onclick="selU(\''+u.id+'\')">'+H(u.nombre)+'</button>'+
     '<button style="background:none;border:none;cursor:pointer;color:var(--gris);font-size:.72rem;padding:2px 3px" onclick="abrirMUnidad(\''+u.id+'\')" title="Editar">✏️</button>'+
     '<button style="background:none;border:none;cursor:pointer;color:var(--rojo);font-size:.72rem;padding:2px 3px" onclick="eliminarUnidad(\''+u.id+'\')" title="Eliminar">✕</button></span>'
   ).join('');
@@ -1790,7 +1819,7 @@ function renderExamenes(){
 
   let html='<div style="margin-top:10px">';
   html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'+
-    '<span style="font-size:.9rem;font-weight:600;color:var(--azul)">'+u.nombre+'</span>'+
+    '<span style="font-size:.9rem;font-weight:600;color:var(--azul)">'+H(u.nombre)+'</span>'+
     '<button class="btn bp sm" onclick="abrirMPrueba(\''+u.id+'\')">+ Nueva prueba</button></div>';
 
   // Aviso ponderación
@@ -1798,7 +1827,7 @@ function renderExamenes(){
     const sumaPesos=u.pruebas.reduce((s,p)=>s+p.peso,0);
     if(Math.abs(sumaPesos-100)>0.5){
       html+='<div class="aviso-pct '+(sumaPesos>100?'aviso-err':'aviso-warn')+'" style="margin-bottom:10px">'+
-        '⚠️ Los pesos de las pruebas suman '+sumaPesos+'% (no es 100%). La nota se calculará proporcionalmente.</div>';
+        '⚠️ Los pesos de las pruebas suman '+H(sumaPesos)+'% (no es 100%). La nota se calculará proporcionalmente.</div>';
     }
   }
 
@@ -1810,14 +1839,14 @@ function renderExamenes(){
     u.pruebas.forEach(prueba=>{
       html+='<div class="card" style="margin-bottom:10px;border-left:4px solid var(--azul-m)">'+
         '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'+
-        '<span style="font-weight:600;color:var(--azul);flex:1">'+prueba.nombre+
-        ' <span style="font-weight:400;font-size:.75rem;color:var(--gris)">'+prueba.tipo+' · peso '+prueba.peso+'%'+(prueba.fecha?' · 📅 '+fmtFechaCorta(prueba.fecha):' · <span style="color:var(--naranja)">sin fecha</span>')+'</span></span>'+
+        '<span style="font-weight:600;color:var(--azul);flex:1">'+H(prueba.nombre)+
+        ' <span style="font-weight:400;font-size:.75rem;color:var(--gris)">'+H(prueba.tipo)+' · peso '+H(prueba.peso)+'%'+(prueba.fecha?' · 📅 '+fmtFechaCorta(prueba.fecha):' · <span style="color:var(--naranja)">sin fecha</span>')+'</span></span>'+
         '<button class="btn bs xs" onclick="abrirMPrueba(\''+u.id+'\',\''+prueba.id+'\')">✏️</button>'+
         '<button class="btn bd xs" onclick="eliminarPrueba(\''+u.id+'\',\''+prueba.id+'\')">✕</button></div>'+
         '<div class="tw tfija"><table><tr><th class="tl">Alumno</th>';
       prueba.preguntas.forEach(p=>{
-        html+='<th>'+p.nombre+(p.criterio?'<br><span style="font-weight:400;font-size:.68rem;color:var(--azul-m)">'+p.criterio+'</span>':'')+
-          '<br><span style="font-weight:400;font-size:.68rem">(/'+p.max+')</span></th>';
+        html+='<th>'+H(p.nombre)+(p.criterio?'<br><span style="font-weight:400;font-size:.68rem;color:var(--azul-m)">'+H(p.criterio)+'</span>':'')+
+          '<br><span style="font-weight:400;font-size:.68rem">(/'+H(p.max)+')</span></th>';
       });
       html+='<th class="col-sep">Nota /10</th><th>Recup.</th><th>Final</th></tr>';
 
@@ -1830,15 +1859,15 @@ function renderExamenes(){
         const notaF=(recup!==undefined&&recup!=='')?Math.max(nota10||0,parseFloat(recup)||0):nota10;
         const col=n=>{if(n===null||n===undefined)return '';if(n>=9)return 'color:var(--azul);font-weight:700';if(n>=7)return 'color:var(--verde);font-weight:600';if(n>=5)return 'color:var(--naranja)';return 'color:var(--rojo)';};
         const fmt=n=>(n!==null&&n!==undefined)?n.toFixed(2):'—';
-        html+='<tr><td class="tl">'+a.nombre+chips(a)+'</td>';
+        html+='<tr><td class="tl">'+H(a.nombre)+chips(a)+'</td>';
         prueba.preguntas.forEach((p,pi)=>{
           const v=notas[pi]!==undefined?notas[pi]:'';
-          html+='<td><input type="number" min="0" max="'+p.max+'" step=".5" value="'+v+'" '+
+          html+='<td><input type="number" min="0" max="'+H(p.max)+'" step=".5" value="'+H(v)+'" '+
             'oninput="setNota(\''+prueba.id+'\',\''+ai+'\','+pi+',this.value,\''+u.id+'\')" '+
             'style="width:'+Math.max(44,String(p.max).length*10+26)+'px"></td>';
         });
         html+='<td class="col-sep" id="n10_'+prueba.id+'_'+ai+'" style="'+col(nota10)+'">'+fmt(nota10)+'</td>'+
-          '<td><input type="number" min="0" max="10" step=".1" value="'+(recup||'')+'" '+
+          '<td><input type="number" min="0" max="10" step=".1" value="'+H(recup||'')+'" '+
           'oninput="setRecup(\''+prueba.id+'\',\''+ai+'\',this.value,\''+u.id+'\')" style="width:50px"></td>'+
           '<td id="nF_'+prueba.id+'_'+ai+'" style="'+col(notaF)+';font-weight:700">'+fmt(notaF)+'</td></tr>';
       });
@@ -1849,12 +1878,12 @@ function renderExamenes(){
     html+='<div style="background:var(--azul-c);border-radius:6px;padding:10px;margin-top:4px">'+
       '<strong style="font-size:.85rem;color:var(--azul)">Nota de la unidad</strong>'+
       '<div class="tw tfija" style="margin-top:8px;background:#fff"><table><tr><th class="tl">Alumno</th>';
-    u.pruebas.forEach(p=>{html+='<th style="font-size:.72rem">'+p.nombre+'<br>('+p.peso+'%'+(p.fecha?' · '+fmtFechaCorta(p.fecha):'')+')</th>';});
+    u.pruebas.forEach(p=>{html+='<th style="font-size:.72rem">'+H(p.nombre)+'<br>('+H(p.peso)+'%'+(p.fecha?' · '+fmtFechaCorta(p.fecha):'')+')</th>';});
     html+='<th>Nota unidad</th></tr>';
     activos(g).forEach((a,pos)=>{const ai=a.id;
       const col=n=>{if(!n&&n!==0)return '';if(n>=9)return 'color:var(--azul);font-weight:700';if(n>=7)return 'color:var(--verde);font-weight:600';if(n>=5)return 'color:var(--naranja)';return 'color:var(--rojo)';};
       const nu=calcNotaUnidad(g,u,ai);
-      html+='<tr><td class="tl">'+a.nombre+'</td>';
+      html+='<tr><td class="tl">'+H(a.nombre)+'</td>';
       u.pruebas.forEach(p=>{
         const n=calcNotaPrueba(g,p.id,p.preguntas,ai);
         html+='<td>'+(n!==null?n.toFixed(2):'—')+'</td>';
@@ -1927,7 +1956,7 @@ function renderActitud(){
     const pts=parseInt(dA[i]||0);
     const cls=pts>0?'pos':pts<0?'neg':'';
     return '<div class="actf"><span class="anum">'+(pos+1)+'</span>'+
-      '<span class="actn">'+a.nombre+chips(a)+'</span>'+
+      '<span class="actn">'+H(a.nombre)+chips(a)+'</span>'+
       '<button class="actb actmen" onclick="setAct(\''+f+'\',\''+i+'\',-1)">−</button>'+
       '<span class="actt '+cls+'">'+(pts>0?'+'+pts:pts)+'</span>'+
       '<button class="actb actmas" onclick="setAct(\''+f+'\',\''+i+'\',1)">+</button></div>';
@@ -1954,7 +1983,7 @@ function renderResAct(){
       const cp=p>0?'style="color:var(--verde);font-weight:700"':p<0?'style="color:var(--rojo);font-weight:700"':'';
       const cn=n>=7?'color:var(--verde)':n>=5?'color:var(--naranja)':'color:var(--rojo)';
       const esMax=p===maxP&&maxP>0?'🏆 max':p===minP&&minP<0?'⚠️ min':'';
-      return '<tr><td class="tl">'+a.nombre+'</td>'+
+      return '<tr><td class="tl">'+H(a.nombre)+'</td>'+
         '<td '+cp+'>'+(p>0?'+'+p:p)+'</td>'+
         '<td style="font-weight:700;'+cn+'">'+n.toFixed(1)+'</td>'+
         '<td style="font-size:.75rem;color:var(--gris)">'+esMax+'</td></tr>';
@@ -2003,9 +2032,9 @@ function renderCfgFechas(){
   document.getElementById('cfg-fechas-eval').innerHTML=[1,2,3].map(e=>
     '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:nowrap">'+
     '<span style="min-width:110px;font-size:.82rem;font-weight:600;color:var(--azul)">'+nombres[e]+'</span>'+
-    '<input type="date" id="gfe-ini-'+e+'" value="'+(glob[e]?.ini||'')+'" style="border:1px solid var(--borde);border-radius:6px;padding:5px 8px;font-size:.82rem;flex:1">'+
+    '<input type="date" id="gfe-ini-'+e+'" value="'+H(glob[e]?.ini||'')+'" style="border:1px solid var(--borde);border-radius:6px;padding:5px 8px;font-size:.82rem;flex:1">'+
     '<span style="color:var(--gris);font-size:.78rem;white-space:nowrap">→</span>'+
-    '<input type="date" id="gfe-fin-'+e+'" value="'+(glob[e]?.fin||'')+'" style="border:1px solid var(--borde);border-radius:6px;padding:5px 8px;font-size:.82rem;flex:1">'+
+    '<input type="date" id="gfe-fin-'+e+'" value="'+H(glob[e]?.fin||'')+'" style="border:1px solid var(--borde);border-radius:6px;padding:5px 8px;font-size:.82rem;flex:1">'+
     '</div>'
   ).join('');
 
@@ -2014,9 +2043,9 @@ function renderCfgFechas(){
   document.getElementById('cfg-fechas-grupo').innerHTML=g?[1,2,3].map(e=>
     '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:nowrap">'+
     '<span style="min-width:110px;font-size:.82rem;font-weight:600;color:var(--azul)">'+nombres[e]+'</span>'+
-    '<input type="date" id="lfe-ini-'+e+'" value="'+(prop[e]?.ini||'')+'" style="border:1px solid var(--borde);border-radius:6px;padding:5px 8px;font-size:.82rem;flex:1">'+
+    '<input type="date" id="lfe-ini-'+e+'" value="'+H(prop[e]?.ini||'')+'" style="border:1px solid var(--borde);border-radius:6px;padding:5px 8px;font-size:.82rem;flex:1">'+
     '<span style="color:var(--gris);font-size:.78rem;white-space:nowrap">→</span>'+
-    '<input type="date" id="lfe-fin-'+e+'" value="'+(prop[e]?.fin||'')+'" style="border:1px solid var(--borde);border-radius:6px;padding:5px 8px;font-size:.82rem;flex:1">'+
+    '<input type="date" id="lfe-fin-'+e+'" value="'+H(prop[e]?.fin||'')+'" style="border:1px solid var(--borde);border-radius:6px;padding:5px 8px;font-size:.82rem;flex:1">'+
     '</div>'
   ).join(''):'<p style="color:var(--gris);font-size:.82rem">Selecciona un grupo primero.</p>';
 }
@@ -2224,12 +2253,12 @@ function renderNotas(){
       f1+='<th class="gr ini '+cls+'" colspan="'+cols.length+'">'+titulo+'</th>';
       cols.forEach(([txt,attr],i)=>{f2+='<th class="th-small '+cls+(i?'':' ini')+'"'+(attr||'')+'>'+txt+'</th>';});
     };
-    const colsEx=unidades.map(u=>[u.corto||u.nombre,' title="'+mpEsc(u.nombre)+'"']);
+    const colsEx=unidades.map(u=>[H(u.corto||u.nombre),' title="'+H(u.nombre)+'"']);
     if(comp.examenes?.activo)colsEx.push(['Total']);
-    bloque('b-ex',comp.examenes?.activo?'Exámenes ('+comp.examenes.pct+'%)':'Unidades',colsEx);
-    if(comp.tareas?.activo)bloque('b-ta','Tareas ('+comp.tareas.pct+'%)',[['Entrega<br>('+pctEnt_T+'%)'],['Calidad<br>('+pctCal_T+'%)'],['Total']]);
-    if(comp.clase?.activo)bloque('b-cl','Clase ('+comp.clase.pct+'%)',[['Entrega<br>('+pctEnt_C+'%)'],['Calidad<br>('+pctCal_C+'%)'],['Total']]);
-    if(comp.actitud?.activo)bloque('b-ac','Actitud ('+comp.actitud.pct+'%)',[['Total']]);
+    bloque('b-ex',comp.examenes?.activo?'Exámenes ('+H(comp.examenes.pct)+'%)':'Unidades',colsEx);
+    if(comp.tareas?.activo)bloque('b-ta','Tareas ('+H(comp.tareas.pct)+'%)',[['Entrega<br>('+H(pctEnt_T)+'%)'],['Calidad<br>('+H(pctCal_T)+'%)'],['Total']]);
+    if(comp.clase?.activo)bloque('b-cl','Clase ('+H(comp.clase.pct)+'%)',[['Entrega<br>('+H(pctEnt_C)+'%)'],['Calidad<br>('+H(pctCal_C)+'%)'],['Total']]);
+    if(comp.actitud?.activo)bloque('b-ac','Actitud ('+H(comp.actitud.pct)+'%)',[['Total']]);
     bloque('b-fi','Evaluación',[['Nota<br>calculada',' style="min-width:80px"'],['Nota<br>✏️ manual',' style="min-width:80px"'],['Calific.']]);
     let html='<div class="tw"><table class="tn"><tr>'+f1+'</tr><tr>'+f2+'</tr>';
 
@@ -2258,7 +2287,7 @@ function renderNotas(){
       const nFinal=manual!==null?parseFloat(manual):notaCalcFmt;
       const letra=n2L(nFinal,esc);
 
-      html+='<tr><td class="tl">'+a.nombre+chips(a)+'</td>';
+      html+='<tr><td class="tl">'+H(a.nombre)+chips(a)+'</td>';
       notasU.forEach((n,i)=>{ html+='<td'+(i?'':' class="ini"')+' style="'+col(n)+'">'+(n!==null?n.toFixed(2):'—')+'</td>'; });
       if(comp.examenes?.activo) html+='<td class="tot b-ex'+(notasU.length?'':' ini')+'" style="'+col(mediaEx)+(sinEx?';background:#fff9c4':'')+'"'+(sinEx?' title="Sin pruebas registradas"':'')+'>'+fmt(mediaEx)+'</td>';
       if(comp.tareas?.activo){
@@ -2273,7 +2302,7 @@ function renderNotas(){
       }
       if(comp.actitud?.activo) html+='<td class="tot b-ac ini" style="'+col(nA)+'">'+fmt1(nA)+'</td>';
       html+='<td class="tot b-fi ini" style="'+col(notaCalcFmt)+'">'+fmt(notaCalcFmt)+'</td>';
-      html+='<td><input type="number" min="0" max="10" step=".1" value="'+(manual!==null?manual:'')+'" placeholder="auto" '+
+      html+='<td><input type="number" min="0" max="10" step=".1" value="'+H(manual!==null?manual:'')+'" placeholder="auto" '+
         'oninput="setNotaManual(\''+ai+'\',\''+claveM+'\',this.value)" '+
         'class="nota-override" style="width:56px"></td>';
       html+='<td><span class="nb n'+letra+'"'+(manual!==null?' title="Nota manual"':'')+'>'+(manual!==null?'✏️ ':'')+letra+'</span></td></tr>';
@@ -2323,15 +2352,15 @@ function renderNotas(){
       const nFinal=manualFinal!==null?parseFloat(manualFinal):nFinalCalc;
       const letra=n2L(nFinal,esc);
 
-      html+='<tr><td class="tl">'+a.nombre+chips(a)+'</td>';
+      html+='<tr><td class="tl">'+H(a.nombre)+chips(a)+'</td>';
       [0,1,2].map(i=>{
         const ce=calcEvals[i];const me=manuales[i];
         html+='<td style="'+col(ce)+'">'+fmt(ce)+'</td>'+
-          '<td><input type="number" min="0" max="10" step=".1" value="'+(me!==null?me:'')+'" placeholder="auto" '+
+          '<td><input type="number" min="0" max="10" step=".1" value="'+H(me!==null?me:'')+'" placeholder="auto" '+
           'oninput="setNotaManual(\''+ai+'\',\'eval'+(i+1)+'\',this.value)" class="nota-override" style="width:56px"></td>';
       });
       html+='<td class="col-sep" style="'+col(nFinalCalc)+';font-weight:700">'+fmt(nFinalCalc)+'</td>'+
-        '<td><input type="number" min="0" max="10" step=".1" value="'+(manualFinal!==null?manualFinal:'')+'" placeholder="auto" '+
+        '<td><input type="number" min="0" max="10" step=".1" value="'+H(manualFinal!==null?manualFinal:'')+'" placeholder="auto" '+
         'oninput="setNotaManual(\''+ai+'\',\'final\',this.value)" class="nota-override" style="width:56px"></td>'+
         '<td><span class="nb n'+letra+'"'+(manualFinal!==null?' title="Nota manual"':'')+'>'+(manualFinal!==null?'✏️ ':'')+letra+'</span></td></tr>';
     });
@@ -2348,7 +2377,7 @@ function exportarNotas(){
   const fmt=n=>n!==null?n.toFixed(2).replace('.',','):'';
   activos(g).forEach((a,pos)=>{const ai=a.id;
     const [n1,n2,n3,nF]=[1,2,3,null].map(e=>calcNota(g,ai,e));
-    csv+=(pos+1)+';'+a.nombre+';'+(a.anotaciones||[]).join(', ')+';'+fmt(n1)+';'+fmt(n2)+';'+fmt(n3)+';'+fmt(nF)+';'+n2L(nF,esc)+'\n';
+    csv+=(pos+1)+';'+csvCel(a.nombre)+';'+csvCel((a.anotaciones||[]).join(', '))+';'+fmt(n1)+';'+fmt(n2)+';'+fmt(n3)+';'+fmt(nF)+';'+n2L(nF,esc)+'\n';
   });
   dl(csv,'notas_'+g.nombre.replace(/\s/g,'_')+'.csv','text/csv;charset=utf-8;');
 }
@@ -2357,8 +2386,8 @@ function exportarNotas(){
 function renderConfig(){
   const g=GA();
   document.getElementById('cfg-grupos').innerHTML=E.grupos.length?E.grupos.map(gr=>
-    '<div class="af"><span class="anombre" style="font-weight:'+(gr.id===E.gActual?700:400)+'">'+gr.nombre+'</span>'+
-    '<span style="color:var(--gris);font-size:.75rem">'+gr.materia+' '+gr.curso+'</span>'+
+    '<div class="af"><span class="anombre" style="font-weight:'+(gr.id===E.gActual?700:400)+'">'+H(gr.nombre)+'</span>'+
+    '<span style="color:var(--gris);font-size:.75rem">'+H(gr.materia)+' '+H(gr.curso)+'</span>'+
     '<button class="btn bs xs" onclick="cambiarGrupo(\''+gr.id+'\')">Sel.</button>'+
     '<button class="btn bs xs" onclick="abrirMGrupo(\''+gr.id+'\')">✏️</button>'+
     '<button class="btn bd xs" onclick="eliminarGrupo(\''+gr.id+'\')">✕</button></div>'
@@ -2368,11 +2397,11 @@ function renderConfig(){
   let nAct=0;
   const filaAlumno=a=>{
     if(a.baja)return '<div class="af" style="opacity:.6"><span class="anum">—</span>'+
-      '<span class="anombre"><s>'+a.nombre+'</s> <span class="chip">de baja</span></span>'+
+      '<span class="anombre"><s>'+H(a.nombre)+'</s> <span class="chip">de baja</span></span>'+
       '<button class="btn bv xs" onclick="reactivarAlumno(\''+a.id+'\')" title="Vuelve a las listas con todos sus datos">↩ Reactivar</button>'+
       '<button class="btn bd xs" onclick="borrarAlumnoDefinitivo(\''+a.id+'\')" title="Borrar el alumno y todos sus datos">🗑</button></div>';
     nAct++;
-    return '<div class="af"><span class="anum">'+nAct+'</span><span class="anombre">'+a.nombre+'</span><span>'+chips(a)+'</span>'+
+    return '<div class="af"><span class="anum">'+nAct+'</span><span class="anombre">'+H(a.nombre)+'</span><span>'+chips(a)+'</span>'+
       '<button class="btn bs xs" onclick="abrirMAlumno(\''+a.id+'\')" title="Editar">✏️</button>'+
       '<button class="btn bd xs" onclick="darBajaAlumno(\''+a.id+'\')" title="Dar de baja (sus datos se conservan)">Baja</button></div>';
   };
@@ -2387,17 +2416,17 @@ function renderConfig(){
     const subPeso=(k==='tareas'||k==='clase')?
       '<div style="margin-top:4px;padding:6px 10px;background:var(--fondo);border-radius:6px;font-size:.78rem;display:'+(v.activo?'block':'none')+'" id="sub-'+k+'">'+
       '<span style="color:var(--gris)">Desglose interno: </span>'+
-      '<label>Entrega <input type="number" id="pct-ent-'+k+'" value="'+pe(v)+'" min="0" max="100" oninput="updSubPct(\''+k+'\')" '+
+      '<label>Entrega <input type="number" id="pct-ent-'+k+'" value="'+H(pe(v))+'" min="0" max="100" oninput="updSubPct(\''+k+'\')" '+
       (v.activo?'':'disabled')+' style="width:44px;padding:2px 4px;border:1px solid var(--borde);border-radius:4px;text-align:center">%</label>'+
-      ' · <label>Calidad <input type="number" id="pct-cal-'+k+'" value="'+pc(v)+'" min="0" max="100" oninput="updSubPct(\''+k+'\')" '+
+      ' · <label>Calidad <input type="number" id="pct-cal-'+k+'" value="'+H(pc(v))+'" min="0" max="100" oninput="updSubPct(\''+k+'\')" '+
       (v.activo?'':'disabled')+' style="width:44px;padding:2px 4px;border:1px solid var(--borde);border-radius:4px;text-align:center">%</label>'+
       ' <span id="sub-suma-'+k+'" style="margin-left:4px;font-weight:600;color:'+(pe(v)+pc(v)===100?'var(--verde)':'var(--rojo)')+'">'+
-      '('+(pe(v)+pc(v))+'%)</span></div>':'';
+      '('+H(pe(v)+pc(v))+'%)</span></div>':'';
     return '<div class="tog-row" style="flex-direction:column;align-items:stretch"><div style="display:flex;align-items:center;justify-content:space-between">'+
       '<label>'+lbl[k]+'</label>'+
       '<div style="display:flex;gap:7px;align-items:center">'+
       '<input type="checkbox" class="tog" id="tog-'+k+'" '+(v.activo?'checked':'')+' onchange="togComp(\''+k+'\',this.checked)">'+
-      '<input type="number" id="pct-'+k+'" value="'+v.pct+'" min="0" max="100" oninput="updSumaPct()" '+
+      '<input type="number" id="pct-'+k+'" value="'+H(v.pct)+'" min="0" max="100" oninput="updSumaPct()" '+
       (v.activo?'':'disabled')+' style="width:55px;padding:4px;border:1px solid var(--borde);border-radius:4px;text-align:center">'+
       '<span style="color:var(--gris);font-size:.82rem">%</span></div></div>'+subPeso+'</div>';
   }).join('');
@@ -2423,7 +2452,7 @@ function renderCfgDrive(){
     dcEl.innerHTML='⚠️ El Apps Script es la versión antigua. Sustitúyelo por el nuevo (v12) y vuelve a implementarlo. Mientras tanto los cambios se guardan solo en este dispositivo.';
     dcEl.style.color='var(--rojo)';
   } else {
-    dcEl.innerHTML='Estado: '+(_sync.info||'—')+' · revisión '+(REV??'—')+' · dispositivo <em>'+dispositivo()+'</em>';
+    dcEl.innerHTML='Estado: '+H(_sync.info||'—')+' · revisión '+H(REV??'—')+' · dispositivo <em>'+H(dispositivo())+'</em>';
     dcEl.style.color='var(--gris)';
   }
 }
@@ -2494,6 +2523,7 @@ function importarDatos(ev){
     let d;
     try{d=JSON.parse(e.target.result);if(d&&esObj(d.datos)&&Array.isArray(d.datos.grupos))d=d.datos;if(!d||!Array.isArray(d.grupos))throw 0;}
     catch{alert('Archivo no válido.');return;}
+    if(!idsValidos(d)){alert('⚠️ El archivo contiene identificadores que la app no genera. No se ha importado nada.');return;}
     const resumen=d.grupos.map(g=>'· '+g.nombre+' ('+(g.alumnos||[]).filter(a=>!a.baja).length+' alumnos, '+(g.unidades||[]).length+' unidades)').join('\n');
     if(!confirm('¿Importar este archivo?\n\n'+resumen+'\n\nSustituirá TODOS los datos actuales'+(driveConfigurado()?' (también en Drive y en los demás dispositivos).':'.')))return;
     const gLocal=E.gActual;
@@ -2535,7 +2565,7 @@ async function probarDrive(){
     _sync.scriptAntiguo=false;
     const mod=d.mod?new Date(d.mod).toLocaleString('es-ES'):'—';
     setEstadoDrive('ok','Conexión correcta · '+hora());
-    if(dcEl){dcEl.innerHTML='✅ Conexión correcta con el Apps Script v12 · revisión '+d.rev+' · último guardado: '+mod+(d.dispositivo?' ('+d.dispositivo+')':'');dcEl.style.color='var(--verde)';}
+    if(dcEl){dcEl.innerHTML='✅ Conexión correcta con el Apps Script v12 · revisión '+H(d.rev)+' · último guardado: '+H(mod)+(d.dispositivo?' ('+H(d.dispositivo)+')':'');dcEl.style.color='var(--verde)';}
     sincronizar('manual');
   } catch(err){
     if(String(err.message)==='SCRIPT_ANTIGUO'){
@@ -2546,7 +2576,7 @@ async function probarDrive(){
     }
     setEstadoDrive('error','Error: '+err.message);
     if(dcEl){
-      dcEl.innerHTML='⚠️ Error de conexión: '+err.message+
+      dcEl.innerHTML='⚠️ Error de conexión: '+H(err.message)+
         '<br><span style="font-size:.72rem">Comprueba que el script está desplegado con acceso "Cualquier persona".</span>';
       dcEl.style.color='var(--rojo)';
     }
@@ -2606,8 +2636,8 @@ function prevCE(){
   prev.style.display='block';
   prev.innerHTML='<strong style="color:var(--azul)">Vista previa ('+items.length+' CE):</strong><br>'+
     items.map(c=>'<div style="padding:2px 0;border-bottom:1px solid var(--gris-c)">'+
-      '<span style="font-weight:700;color:var(--azul-m);margin-right:6px">'+c.codigo+'</span>'+
-      c.desc+(c.ce?'<span style="color:var(--gris);margin-left:6px;font-size:.75rem">['+c.ce+']</span>':'')+
+      '<span style="font-weight:700;color:var(--azul-m);margin-right:6px">'+H(c.codigo)+'</span>'+
+      H(c.desc)+(c.ce?'<span style="color:var(--gris);margin-left:6px;font-size:.75rem">['+H(c.ce)+']</span>':'')+
       '</div>'
     ).join('');
 }
@@ -2639,7 +2669,7 @@ function exportarCE(){
   const banco=g.bancoCE||[];
   if(!banco.length){alert('No hay CE en este grupo.');return;}
   const csv='Código;Descripción;Competencia específica\n'+
-    banco.map(c=>c.codigo+';'+c.desc+';'+c.ce).join('\n');
+    banco.map(c=>[c.codigo,c.desc,c.ce].map(csvCel).join(';')).join('\n');
   dl(csv,'CE_'+g.nombre.replace(/\s/g,'_')+'.csv','text/csv;charset=utf-8;');
 }
 
@@ -2661,11 +2691,11 @@ function renderCfgCE(){
   banco.forEach(c=>{const k=c.ce||'Sin CE asignada';if(!grupos[k])grupos[k]=[];grupos[k].push(c);});
   cont.innerHTML=Object.entries(grupos).map(([k,items])=>
     '<div style="margin-bottom:8px">'+
-    (k!=='Sin CE asignada'?'<div style="font-size:.75rem;font-weight:600;color:var(--azul);margin-bottom:3px">'+k+'</div>':'')+
+    (k!=='Sin CE asignada'?'<div style="font-size:.75rem;font-weight:600;color:var(--azul);margin-bottom:3px">'+H(k)+'</div>':'')+
     items.map(c=>
       '<div class="af" style="padding:3px 0">'+
-      '<span style="font-weight:700;color:var(--azul-m);min-width:80px;font-size:.78rem">'+c.codigo+'</span>'+
-      '<span style="flex:1;font-size:.78rem">'+c.desc+'</span>'+
+      '<span style="font-weight:700;color:var(--azul-m);min-width:80px;font-size:.78rem">'+H(c.codigo)+'</span>'+
+      '<span style="flex:1;font-size:.78rem">'+H(c.desc)+'</span>'+
       '<button class="btn bd xs" onclick="eliminarCE(\''+c.id+'\')">✕</button></div>'
     ).join('')+
     '</div>'
@@ -2686,8 +2716,8 @@ function renderCESelector(containerId, seleccionados){
     '<label style="display:flex;align-items:center;gap:6px;padding:3px 4px;border-radius:4px;cursor:pointer;'+(sel.has(c.id)?'background:var(--azul-c)':'')+'" id="lbl-'+c.id+'">'+
     '<input type="checkbox" value="'+c.id+'" '+(sel.has(c.id)?'checked':'')+
     ' onchange="toggleCELabel(\''+c.id+'\')" style="margin:0">'+
-    '<span style="font-weight:700;color:var(--azul-m);min-width:70px">'+c.codigo+'</span>'+
-    '<span style="font-size:.78rem">'+c.desc+'</span>'+
+    '<span style="font-weight:700;color:var(--azul-m);min-width:70px">'+H(c.codigo)+'</span>'+
+    '<span style="font-size:.78rem">'+H(c.desc)+'</span>'+
     '</label>'
   ).join('');
 }
@@ -2776,12 +2806,12 @@ function renderCoberturaCE(){
     const pruebas=[...new Set(r.pruebas)].join(', ')||'—';
     const acts=[...new Set(r.actividades)].join(', ')||'—';
     html+='<tr style="'+bg+'">'+
-      '<td style="font-weight:700;color:var(--azul-m)">'+c.codigo+'</td>'+
-      '<td class="tl">'+c.desc+'</td>'+
-      '<td class="tl" style="color:var(--gris);font-size:.75rem">'+c.ce+'</td>'+
+      '<td style="font-weight:700;color:var(--azul-m)">'+H(c.codigo)+'</td>'+
+      '<td class="tl">'+H(c.desc)+'</td>'+
+      '<td class="tl" style="color:var(--gris);font-size:.75rem">'+H(c.ce)+'</td>'+
       '<td style="'+(ok?'color:var(--verde);font-weight:700':'color:var(--rojo)')+'">'+(ok?r.total:'⚠️ 0')+'</td>'+
-      '<td class="tl" style="font-size:.75rem">'+pruebas+'</td>'+
-      '<td class="tl" style="font-size:.75rem">'+acts+'</td></tr>';
+      '<td class="tl" style="font-size:.75rem">'+H(pruebas)+'</td>'+
+      '<td class="tl" style="font-size:.75rem">'+H(acts)+'</td></tr>';
   });
   html+='</table></div>';
   html+='<p style="color:var(--gris);font-size:.75rem;margin-top:8px">⚠️ amarillo = CE sin ninguna referencia registrada todavía.</p>';
@@ -2813,9 +2843,9 @@ function exportarCoberturaCE(){
   let csv='Código;Descripción;CE;Veces trabajado;En pruebas;En actividades de clase\n';
   banco.forEach(c=>{
     const r=refs[c.id];
-    csv+=c.codigo+';'+c.desc+';'+c.ce+';'+r.total+';'+
-      [...new Set(r.pruebas)].join(' / ')+';'+
-      [...new Set(r.actividades)].join(' / ')+'\n';
+    csv+=[c.codigo,c.desc,c.ce].map(csvCel).join(';')+';'+r.total+';'+
+      csvCel([...new Set(r.pruebas)].join(' / '))+';'+
+      csvCel([...new Set(r.actividades)].join(' / '))+'\n';
   });
   dl(csv,'CoberturaCE_'+g.nombre.replace(/\s/g,'_')+'_'+eval_lbl.replace(/\s/g,'')+'.csv','text/csv;charset=utf-8;');
 }
@@ -2872,13 +2902,13 @@ function renderCalendario(){
       'onclick="irAPrueba(\''+exs[0].u.id+'\')"':
       (tieneT||tieneC)?'onclick="irAFecha(\''+f+'\',\''+(tieneT?'tareas':'clase')+'\')"':'';
     const tit=exs.length?fmtFechaCorta(f)+' — '+exs.map(x=>x.p.nombre+' ('+(x.u.corto||x.u.nombre)+')').join(', '):f;
-    html+='<div class="'+cls+'" '+onclick+' title="'+mpEsc(tit)+'">';
+    html+='<div class="'+cls+'" '+onclick+' title="'+H(tit)+'">';
     html+='<div class="cal-dn">'+d+'</div>';
     html+='<div class="cal-dots">';
     if(tieneT)html+='<div class="cal-dot cal-dot-t" title="Tareas registradas"></div>';
     if(tieneC)html+='<div class="cal-dot cal-dot-c" title="Actividades de clase"></div>';
     html+='</div>';
-    exs.forEach(x=>{html+='<div style="font-size:.62rem;line-height:1.15;margin-top:2px;padding:1px 3px;border-radius:3px;background:#ffe0b2;color:#bf360c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📝 '+mpEsc(x.p.nombre)+'</div>';});
+    exs.forEach(x=>{html+='<div style="font-size:.62rem;line-height:1.15;margin-top:2px;padding:1px 3px;border-radius:3px;background:#ffe0b2;color:#bf360c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📝 '+H(x.p.nombre)+'</div>';});
     html+='</div>';
   }
   html+='</div>';

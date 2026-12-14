@@ -463,7 +463,7 @@ nav.sub button.activo{background:var(--azul-m);border-color:var(--azul-m);color:
           <button class="btn bd sm" onclick="borrarTodo()">🗑 Borrar todo</button>
         </div>
         <div style="background:var(--azul-c);border-radius:6px;padding:12px;font-size:.82rem">
-          <strong style="color:var(--azul)">☁️ Sincronización con Google Drive <span style="font-weight:400;color:var(--gris);font-size:.72rem">(app v20)</span></strong>
+          <strong style="color:var(--azul)">☁️ Sincronización con Google Drive <span style="font-weight:400;color:var(--gris);font-size:.72rem">(app v21)</span></strong>
           <div id="drive-estado-cfg" style="margin:6px 0;font-size:.78rem;color:var(--gris)">Comprobando…</div>
           <div class="campo" style="margin:8px 0 6px">
             <label>URL del Apps Script</label>
@@ -674,7 +674,7 @@ nav.sub button.activo{background:var(--azul-m);border-color:var(--azul-m);color:
 //  · Si otro dispositivo guardó antes, el Apps Script RECHAZA el guardado y devuelve lo que hay.
 //  · Entonces la app calcula SOLO lo que ha cambiado este dispositivo (respecto a la última
 //    versión que bajó de Drive) y lo aplica encima de lo de Drive. Nunca se sube una copia vieja entera.
-const APP_VER = 'v20';
+const APP_VER = 'v21';
 const SK = 'cuaderno_v3';                    // datos de trabajo (este dispositivo)
 const SK_URL = 'cuaderno_drive_url';         // URL del Apps Script
 const SK_BASE = 'cuaderno_v3_base';          // última versión confirmada en Drive
@@ -3226,9 +3226,17 @@ function fechaLarga(f){
   const d=f?new Date(f+'T12:00:00'):new Date();
   return d.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
 }
-function nombreArchivo(t){ return String(t).replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').replace(/\s+/g,' ').trim(); }
+// EducamosCLM solo admite letras, números, «_» y «-»: sin espacios, tildes, ñ, comas ni º/ª
+function nombreArchivo(...campos){
+  const otras={'ø':'o','Ø':'O','đ':'d','Đ':'D','ł':'l','Ł':'L','ß':'ss','æ':'ae','Æ':'AE','œ':'oe','Œ':'OE'};
+  const limpio=t=>String(t||'').replace(/[ºª]/g,'').replace(/[øØđĐłŁßæÆœŒ]/g,c=>otras[c])
+    .normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/\s*[-–—]+\s*/g,'-').replace(/[^A-Za-z0-9-]+/g,'_')
+    .replace(/_*-[_-]*/g,'-').replace(/^[_-]+|[_-]+$/g,'');
+  return campos.map(limpio).filter(Boolean).join('-');
+}
 function nombreInforme(g,ev,a){
-  return nombreArchivo([a.nombre,g.nombre,g.curso,ev+'ª evaluación'].filter(s=>String(s||'').trim()).join(' - '))+'.pdf';
+  return nombreArchivo(a.nombre,g.nombre,g.curso,ev+'ª evaluación')+'.pdf';
 }
 
 function pdfInforme(g,ev,a,fechaInf){
@@ -3302,7 +3310,7 @@ function pdfInforme(g,ev,a,fechaInf){
   pdf.texto(xd,pdf.y+14,'Fdo.:');
   pdf.texto(xd,pdf.y+14+INTER,'Fecha:');
 
-  return pdf.bytes({titulo:nombreInforme(g,ev,a).replace(/\.pdf$/,''),autor:E.informeProfesor||'',pie:E.informeCodigo||''});
+  return pdf.bytes({titulo:'Informe de evaluación - '+a.nombre,autor:E.informeProfesor||'',pie:E.informeCodigo||''});
 }
 
 function descargar(blob,nombre){
@@ -3413,11 +3421,11 @@ function generarZipInformes(){
   const archivos=ids.map(ai=>{
     const a=alumnoPorId(g,ai);
     let nom=nombreInforme(g,INF.ev,a), n=1;
-    while(usados.has(nom.toLowerCase()))nom=nombreInforme(g,INF.ev,a).replace(/\.pdf$/,' ('+(++n)+').pdf');
+    while(usados.has(nom.toLowerCase()))nom=nombreInforme(g,INF.ev,a).replace(/\.pdf$/,'_'+(++n)+'.pdf');
     usados.add(nom.toLowerCase());
     return {nombre:nom,datos:pdfInforme(g,INF.ev,a,fecha)};
   });
-  descargar(crearZip(archivos),nombreArchivo(['Informes IN',g.nombre,g.curso,INF.ev+'ª evaluación'].filter(Boolean).join(' - '))+'.zip');
+  descargar(crearZip(archivos),nombreArchivo('Informes IN',g.nombre,g.curso,INF.ev+'ª evaluación')+'.zip');
 }
 
 // ══════════════════════════ CONFIG: MENÚ Y CONTENIDOS ══════════════════════════
